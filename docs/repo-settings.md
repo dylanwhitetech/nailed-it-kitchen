@@ -23,7 +23,7 @@ Live settings last verified 2026-12-09; recheck GitHub before relying on them.
 ## Required CI checks
 
 The owner decided that `main` requires passing checks. `main.json` requires these GitHub Actions
-checks, all of which run on every pull request to `main` (see [CI checks](ci.md)): `Backend`,
+checks, which run on pull requests to `main` (see [CI checks](ci.md)): `Backend`,
 `Frontend`, `Recipes`, `Release tooling`, `Helm chart applicability`, `Agentic structure`,
 `Image build (api)`, `Image build (web)`, and `dependency-review`. CodeQL is enforced by the
 separate code scanning rule. Branches must also be up to date with `main`.
@@ -40,7 +40,10 @@ Then read it back with
 and update the verified date above.
 
 Pull requests opened by the GitHub App (recipe submissions) and Dependabot run these checks
-normally. See [releases](releases.md#owner-settings-and-credentials) for the release PR.
+normally. Release-please PRs are the exception: they are opened and updated with the workflow
+token, so GitHub does not guarantee the checks start, and a required check that never reports
+blocks the merge. If a release PR shows the checks as *Expected*, close and reopen it so CI runs;
+see [releases](releases.md#owner-settings-and-credentials).
 
 ## Automated dependency checks
 
