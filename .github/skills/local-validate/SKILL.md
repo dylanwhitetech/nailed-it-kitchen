@@ -33,13 +33,10 @@ the test agent's commands. Procedures stay in their documented homes and are lin
    and confirm both health endpoints return `{"status":"ok"}`. Stop with step 6 unless asked to
    reset; step 7 deletes local data.
 3. Windows and environment notes:
-   - Check the working-tree bytes (not git index state or `core.autocrlf`, e.g. `git ls-files --eol`
-     showing `i/lf w/crlf`) of every touched file, including files Git wrote during a merge from
-     `main`; normalize to LF, then re-run validation.
-   - Quote `^{tree}` and `^{commit}` in PowerShell (unquoted `<sha>^{commit}` makes `git cat-file`
-     report an unknown switch). Commit multi-line messages with `git commit -F <temp-file>` (`-F -`
-     plus a here-string is parsed as a pathspec). `Set-Content -NoNewline` may be unavailable in
-     Windows PowerShell; write LF files with the edit tool or Python.
+   - Check touched files are LF in the working tree (`git ls-files --eol` must show `w/lf`; the
+     index alone is not enough), including after a merge from `main`; normalize, then re-validate.
+   - In PowerShell, quote `^{tree}`/`^{commit}`, and commit multi-line messages with
+     `git commit -F <temp-file>`, not `-F -`.
    - Run venv tools as `& .\.venv\Scripts\python ...` from the active checkout with
      `backend/requirements-dev.txt` installed, never global Python.
    - Syntax-check the Compose nginx config alone with
