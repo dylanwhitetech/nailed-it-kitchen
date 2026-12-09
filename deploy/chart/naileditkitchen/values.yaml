@@ -155,6 +155,8 @@ backup:
 recipeSync:
   # enabled creates the sync CronJob and makes release seeding insert only missing recipes.
   enabled: true
+  # suspend pauses scheduled sync runs without changing release seeding.
+  suspend: false
   # schedule is the CronJob schedule; each run makes one unauthenticated GitHub API request.
   schedule: "*/5 * * * *"
   # timeZone is an optional IANA time zone for schedule.

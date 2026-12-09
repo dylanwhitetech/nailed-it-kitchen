@@ -13,6 +13,7 @@ metadata:
   labels:
     {{- include "naileditkitchen.labels" $labels | nindent 4 }}
 spec:
+  suspend: {{ .Values.recipeSync.suspend }}
   schedule: {{ .Values.recipeSync.schedule | quote }}
   {{- with .Values.recipeSync.timeZone }}
   timeZone: {{ . | quote }}

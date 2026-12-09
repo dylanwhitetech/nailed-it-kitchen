@@ -48,6 +48,15 @@ def test_build_rejects_malformed_version_or_commit(recipes, version, commit):
         b.build_bundle(recipes, version=version, commit=commit)
 
 
+def test_build_enforces_reader_byte_limit(recipes, monkeypatch):
+    data = b.build_bundle(recipes, version=VERSION, commit=COMMIT)
+    monkeypatch.setattr(b, "MAX_BUNDLE_BYTES", len(data))
+    assert b.build_bundle(recipes, version=VERSION, commit=COMMIT) == data
+    monkeypatch.setattr(b, "MAX_BUNDLE_BYTES", len(data) - 1)
+    with pytest.raises(ValueError, match="larger"):
+        b.build_bundle(recipes, version=VERSION, commit=COMMIT)
+
+
 def test_read_rejects_an_invalid_file(tmp_path):
     (tmp_path / "broken.yaml").write_text("title: [unterminated\n", encoding="utf-8")
     with pytest.raises(RecipeError, match="broken.yaml"):

@@ -133,6 +133,7 @@ delete bundle releases by hand. The pods need egress to `api.github.com`, `githu
 `release-assets.githubusercontent.com` (where asset downloads redirect). Failed Jobs are kept
 (`recipeSync.failedJobsHistoryLimit`); read `kubectl logs job/<name>`. Trigger a run with
 `kubectl create job --from=cronjob/<release>-sync <name>` through your normal access process.
+Set `recipeSync.suspend=true` to pause scheduled sync runs without changing release seeding.
 Set `recipeSync.enabled=false` to publish recipes only through releases again; the migration Job
 then updates existing recipes from the image.
 

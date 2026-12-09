@@ -70,7 +70,7 @@ def build_bundle(
     """Serialize already-validated recipes as a bundle.
 
     Raises:
-        ValueError: ``version`` or ``commit`` is malformed.
+        ValueError: ``version`` or ``commit`` is malformed, or the bundle is too large.
     """
     if not TAG_PATTERN.fullmatch(version):
         raise ValueError("version must look like recipes-<yyyymmddHHMMSS>-<7 hex>")
@@ -83,7 +83,10 @@ def build_bundle(
         "content_sha256": content_sha256(recipes),
         "recipes": list(recipes),
     }
-    return (json.dumps(bundle, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+    data = (json.dumps(bundle, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+    if len(data) > MAX_BUNDLE_BYTES:
+        raise ValueError(f"bundle: larger than {MAX_BUNDLE_BYTES} bytes")
+    return data
 
 
 def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
