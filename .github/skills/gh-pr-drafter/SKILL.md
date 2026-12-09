@@ -64,6 +64,11 @@ template and server-generated names and never covers code, configuration, or wor
    PowerShell never cast `gh ... --jq .body` output (a line array) to a string, which flattens the
    body to one line; read the JSON object's `.body` instead, e.g.
    `(gh api repos/<repo>/pulls/N | ConvertFrom-Json).body`.
+8. If removing a requested reviewer via REST `DELETE .../requested_reviewers` returns HTTP 422
+   ("Could not resolve to User node with the global id of 'BOT_...'"), a pending Bot review
+   request on the PR is the likely cause even if the request names only a human. Confirm with
+   GraphQL `reviewRequests`, do not replace the full reviewer set, and retry the incremental
+   removal only after the Bot request clears.
 
 ## Output
 
