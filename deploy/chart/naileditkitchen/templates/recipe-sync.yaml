@@ -1,0 +1,64 @@
+{{- /*
+Publishes recipes merged to the reviewed branch without an app release: each run pins the branch
+to a commit, validates every recipe with this image's schema and upserts them atomically. Runs are
+skipped while a migration holds the lifecycle lock or the schema is not this image's head.
+*/}}
+{{- if .Values.recipeSync.enabled }}
+{{- $labels := dict "root" . "component" "recipe-sync" }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "naileditkitchen.fullname" . }}-sync
+  labels:
+    {{- include "naileditkitchen.labels" $labels | nindent 4 }}
+spec:
+  schedule: {{ .Values.recipeSync.schedule | quote }}
+  {{- with .Values.recipeSync.timeZone }}
+  timeZone: {{ . | quote }}
+  {{- end }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: {{ .Values.recipeSync.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.recipeSync.failedJobsHistoryLimit }}
+  jobTemplate:
+    metadata:
+      labels:
+        {{- include "naileditkitchen.labels" $labels | nindent 8 }}
+    spec:
+      activeDeadlineSeconds: {{ .Values.recipeSync.activeDeadlineSeconds }}
+      backoffLimit: {{ .Values.recipeSync.backoffLimit }}
+      template:
+        metadata:
+          labels:
+            {{- include "naileditkitchen.labels" $labels | nindent 12 }}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext:
+            {{- include "naileditkitchen.podSecurityContext" 10001 | nindent 12 }}
+          containers:
+            - name: sync
+              image: {{ include "naileditkitchen.image" (dict "root" . "image" .Values.api.image) }}
+              imagePullPolicy: {{ .Values.api.image.pullPolicy }}
+              command: ["python", "-m", "backend.app.manage", "sync-recipes"]
+              env:
+                {{- include "naileditkitchen.databaseEnv" . | nindent 16 }}
+                - name: RECIPE_SYNC_REPOSITORY
+                  value: {{ required "recipeSync.repository is required" .Values.recipeSync.repository | quote }}
+                - name: RECIPE_SYNC_REF
+                  value: {{ required "recipeSync.ref is required" .Values.recipeSync.ref | quote }}
+              securityContext:
+                {{- include "naileditkitchen.containerSecurityContext" . | nindent 16 }}
+              resources:
+                {{- toYaml .Values.recipeSync.resources | nindent 16 }}
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: tmp
+              emptyDir:
+                sizeLimit: 64Mi
+{{- end }}

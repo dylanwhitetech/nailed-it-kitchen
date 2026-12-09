@@ -7,6 +7,9 @@ the switch alone does not publish anything. The publisher has only been tested a
 GitHub API; keep production submissions off until the
 [owner verification](github-app.md#beta-permission-gate) is recorded.
 
+A successful submission opens a recipe pull request. After a reviewer merges it to `main`, the
+[recipe sync](deployment.md#recipe-sync) publishes it within minutes; no app release is needed.
+
 ## API contract
 
 `GET /api/submissions/availability` returns `{"enabled": true|false, "turnstile_site_key": ...}`.

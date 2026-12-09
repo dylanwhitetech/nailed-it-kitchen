@@ -31,7 +31,7 @@ CloudNativePG generates the database credentials in Secret `<release>-db-app`; t
 
 With release name `naileditkitchen`, resources are named `naileditkitchen-*`: Deployments and
 Services `-api` (port 8000) and `-web` (port 8080), Cluster `-db` (services `-db-rw`), Job
-`-migrate-<revision>`, CronJob `-backup` and PVC `-db-backups`. Every resource carries
+`-migrate-<revision>`, CronJobs `-backup` and `-sync` and PVC `-db-backups`. Every resource carries
 `app.kubernetes.io/name`, `app.kubernetes.io/instance` and `app.kubernetes.io/component`.
 
 Images come from `api.image` and `web.image` (`repository`, `tag`, `digest`). A digest renders
@@ -50,6 +50,8 @@ every install and upgrade applies these ordinary resources together:
 2. Job `<release>-migrate-<revision>` waits up to `migration.databaseWaitSeconds` for PostgreSQL,
    then runs Alembic `upgrade head` and the recipe seed under a PostgreSQL advisory lock. If the
    database schema is newer than the image (a rollback), it leaves the schema and recipes untouched.
+   With `recipeSync.enabled` (the default) the Job sets `RECIPE_SEED_EXISTING=keep`, so it only
+   inserts missing recipes and never replaces content the [recipe sync](#recipe-sync) published.
 3. Each new API pod's `wait-for-schema` init container waits up to `api.schemaWaitSeconds` for
    both a compatible schema and this installation and revision's completion marker. The Job
    writes the marker only after successful migration and seeding, or after intentionally skipping
@@ -95,6 +97,36 @@ created manually from the CronJob does not update the CronJob's last successful 
 
 Restore a dump into an empty database with `pg_restore --clean --if-exists --no-owner
 --dbname=<target> <file>`; always rehearse against a disposable database first.
+
+## Recipe sync
+
+Reviewed recipes go live without an app release. CronJob `<release>-sync` (`recipeSync.schedule`,
+default every 5 minutes, `concurrencyPolicy: Forbid`) runs `python -m backend.app.manage
+sync-recipes` with the API image:
+
+1. It resolves `recipeSync.ref` (default `main`) of the public `recipeSync.repository` to one
+   commit SHA, lists `recipes/` at that commit and downloads only top-level `*.yaml` files from
+   `raw.githubusercontent.com`, each limited to the validator's size cap. Each run uses two
+   unauthenticated GitHub API requests (24 an hour at the default schedule; the limit is 60).
+2. It takes the lifecycle advisory lock without waiting; if a migration/seed Job holds it, the run
+   exits successfully and the next run retries.
+3. It writes only when the database is at this image's schema head. During a release (schema
+   behind) or after a rollback (schema newer) it logs a warning and skips.
+4. It validates **every** file with the image's recipe schema, then upserts all of them in one
+   transaction. Any invalid or oversized file fails the Job and writes nothing.
+
+Only content merged to the protected, reviewed branch is published, the same files an image build
+would contain. Removing a file or changing a slug does not delete a row, as with the release seed.
+A recipe that needs a newer schema than the running image fails the sync until that release is
+promoted. The pods need egress to `api.github.com` and `raw.githubusercontent.com`. Failed Jobs are
+kept (`recipeSync.failedJobsHistoryLimit`); read `kubectl logs job/<name>`. Trigger a run with
+`kubectl create job --from=cronjob/<release>-sync <name>` through your normal access process.
+Set `recipeSync.enabled=false` to publish recipes only through releases again; the migration Job
+then updates existing recipes from the image.
+
+Compose does not run the sync. Locally, `docker compose run --rm api python -m backend.app.manage
+sync-recipes` with `RECIPE_SYNC_REPOSITORY` set publishes the repository's `main` recipes into the
+local database.
 
 ## Monitoring
 

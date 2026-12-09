@@ -61,9 +61,10 @@ What did we choose?
 | [0017-early-ci-and-sha-tagged-images.md](0017-early-ci-and-sha-tagged-images.md) | PR CI before the chart; SHA-tagged multi-arch GHCR images; least-privilege workflows | `.github/workflows/**`, `docs/ci.md`, `.github/rulesets/**` |
 | [0018-release-please-and-trusted-promotion.md](0018-release-please-and-trusted-promotion.md) | release-please versions; trusted chart publication reusing SHA images; never-merged promotion PRs; token ownership | `release-please-config.json`, `.github/workflows/release.yml`, `scripts/release/**`, `docs/releases.md` |
 | [0019-recipe-pr-template-and-paste-contract.md](0019-recipe-pr-template-and-paste-contract.md) | Marker-based recipe PR template, fenced recipe text, shared paste golden cases, 409 conflicts | `.github/PULL_REQUEST_TEMPLATE/recipe.md`, `backend/app/recipe_pr.py`, `frontend/src/submission/**`, `recipes/tests/paste_cases.json` |
-| [0020-hookless-chart-lifecycle-and-backups.md](0020-hookless-chart-lifecycle-and-backups.md) | Hookless migration/seed ordering, CNPG credentials, verified pg_dump backups, kind chart CI | `deploy/chart/**`, `backend/app/manage.py`, `docs/deployment.md` |
+| [0020-hookless-chart-lifecycle-and-backups.md](0020-hookless-chart-lifecycle-and-backups.md) | Hookless migration/seed ordering, CNPG credentials, verified pg_dump backups, kind chart CI; recipe publishing superseded by 0023 | `deploy/chart/**`, `backend/app/manage.py`, `docs/deployment.md` |
 | [0021-default-on-submission-switch.md](0021-default-on-submission-switch.md) | API and local submission switch defaults on; protections remain fail-closed | `backend/app/submissions.py`, `compose.yaml`, `docs/submissions.md` |
 | [0022-icm-agentic-context-structure.md](0022-icm-agentic-context-structure.md) | ICM router `AGENTS.md`, thin role agents, contract skills, CI structure check | `AGENTS.md`, `.github/**`, `guidance/**`, `scripts/check_agentic_structure.py` |
+| [0023-recipe-sync-without-release.md](0023-recipe-sync-without-release.md) | Reviewed recipes sync from `main` by CronJob without a release; release seed keeps existing content | `deploy/chart/**`, `backend/app/manage.py`, `backend/app/recipe_sync.py`, `docs/deployment.md` |
 
 ### Superseded
 

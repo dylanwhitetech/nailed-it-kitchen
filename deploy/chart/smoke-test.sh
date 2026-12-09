@@ -82,7 +82,7 @@ installation_id="$(kc get configmap "$RELEASE-lifecycle" -o jsonpath='{.data.ins
 kc wait --for=condition=Ready "cluster.postgresql.cnpg.io/$RELEASE-db" --timeout=60s
 kc wait --for=condition=Complete "job/$RELEASE-migrate-1" --timeout=60s
 kc get secret "$RELEASE-db-app" >/dev/null
-kc get "cronjob/$RELEASE-backup" "ingress/$RELEASE" >/dev/null
+kc get "cronjob/$RELEASE-backup" "cronjob/$RELEASE-sync" "ingress/$RELEASE" >/dev/null
 check_app 18080 18000
 
 echo "== Upgrade =="
