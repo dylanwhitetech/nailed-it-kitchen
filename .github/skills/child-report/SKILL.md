@@ -1,41 +1,31 @@
 ---
 name: child-report
-description: "Defines how a delegated Nailed It Kitchen session reports back: one final handoff, no progress messages, and questions only for real owner decisions. Use when you are a child session or writing a child's kickoff."
+description: "Defines how a delegated Nailed It Kitchen session reports back: one final handoff, no progress messages. Use when you are a child session."
 ---
 
 # Child report
 
-Source: written from scratch after a session-store review; a coordinator woke about 45 times for
-child results. Complements [`session-handoff`](../session-handoff/SKILL.md).
+Source: written from scratch; a coordinator woke about 45 times for child results.
 
 ## Inputs
 
-- Your assignment and its ID, if supplied.
+- Your assignment and its ID, if given.
 
 ## Steps
 
 1. Work to the stop condition; send no progress or acknowledgement messages.
-2. Ask only owner-level decisions, each with your recommendation; assume the rest and record it.
-3. Send one `send_session_message` with `purpose: "handoff"`, then stop:
-
-```text
-Outcome: <pass | blocked | needs decision> - <one line>
-Result: <PR URL / SHA / issue>
-Checks: <command: result>; unrun: <check, why>
-Decisions: <none | question + recommendation>
-Assumptions: <none | list>
-```
-
-Under 150 words; link logs instead of pasting them.
+2. Ask only owner-level decisions, each with a recommendation; assume the rest.
+3. Send one `send_session_message` with `purpose: "handoff"`, under 150 words, then stop:
+   `Outcome | Result (PR/SHA) | Checks (command: result; unrun) | Decisions | Assumptions`.
 
 ## Output
 
-One handoff in that template.
+One handoff.
 
 ## Check
 
-`pass` when exactly one handoff was sent and no earlier message went to the coordinator.
+`pass` when exactly one message went to the coordinator.
 
 ## References
 
-- https://docs.github.com/en/copilot/concepts/agents/about-agent-skills
+- [`session-handoff`](../session-handoff/SKILL.md)
