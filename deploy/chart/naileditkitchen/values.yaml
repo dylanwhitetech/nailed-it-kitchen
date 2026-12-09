@@ -180,10 +180,11 @@ recipeSync:
       cpu: 500m
       memory: 256Mi
 
-# submissions configures public recipe submissions. Disabled by default.
+# submissions configures public recipe submissions.
 submissions:
-  # enabled sets SUBMISSIONS_ENABLED; keep false until Turnstile and publishing are configured.
-  enabled: false
+  # enabled sets SUBMISSIONS_ENABLED; on by default. Submissions stay unavailable until Turnstile
+  # and the GitHub App publisher are configured. Set false to pause them.
+  enabled: true
   # turnstile configures Cloudflare Turnstile verification.
   turnstile:
     # siteKey is the public Turnstile site key (TURNSTILE_SITE_KEY); not a secret.

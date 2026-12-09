@@ -46,7 +46,8 @@ broaden lifecycle permissions. Never run `alembic downgrade base` against real d
 ## Pause or resume submissions
 
 **The server-side switch is the only control.** `submissions.enabled` in the HelmRelease values
-sets `SUBMISSIONS_ENABLED`. The API defaults it on, but the chart overrides it to `false`. Hiding
+sets `SUBMISSIONS_ENABLED`. The API and chart both default it on; submissions still stay
+unavailable until Turnstile and the GitHub App publisher are configured. Hiding
 or changing the form in the web app is a courtesy only: the API accepts or refuses requests on
 its own. Browsing, search, health and readiness work with the switch in either position.
 
@@ -64,14 +65,14 @@ its own. Browsing, search, health and readiness work with the switch in either p
 
 **Re-enable** only when the cause is fixed and every gate holds:
 
-- The GitHub App's recipe-PR permissions are owner-verified
-  ([permission gate](github-app.md#beta-permission-gate)).
+- The GitHub App's recipe-PR permissions are still granted (verified 2026-12-09,
+  [permission gate](github-app.md#beta-permission-gate)).
 - `githubApp.enabled: true`, and Secret `naileditkitchen-github-app` exists.
 - `submissions.turnstile.siteKey` is set, and Secret `naileditkitchen-turnstile` exists.
 - `submissions.trustedProxyCidrs` is limited to the ingress networks.
 - Edge read-rate controls are in place ([read abuse](backend.md#approximate-views-and-read-abuse)).
 
-Then set `submissions.enabled: true` through a reviewed PR. Confirm that availability returns
+Then set `submissions.enabled: true` (or remove the override) through a reviewed PR. Confirm that availability returns
 `"enabled": true` with a site key. Missing Turnstile or publisher configuration keeps submissions
 unavailable. The request limit (32 KiB) and recipe limit (20,000 characters) are fixed in code.
 Rate limits (`submissions.rateLimit.*`) apply per API process, so keep one API replica and one
@@ -102,7 +103,7 @@ A human owner handles each of these; agents only report their state.
 
 | Item | Purpose | Owner action |
 | --- | --- | --- |
-| GitHub App `naileditkitchen-bot` | Opens one recipe PR per submission | Approve Contents and Pull requests write, verify a benign recipe PR, record it ([GitHub App](github-app.md)) |
+| GitHub App `naileditkitchen-bot` | Opens one recipe PR per submission | Contents and Pull requests write verified 2026-12-09; Issues write is extra and accepted for now ([GitHub App](github-app.md)) |
 | Secrets `naileditkitchen-github-app`, `naileditkitchen-turnstile` | Runtime App key and Turnstile secret | Keep in SOPS in k3s-infrastructure; never commit |
 | Actions secret `INFRA_PR_TOKEN` | Opens promotion PRs | Verify scope and expiry at launch and each renewal. Keep a dated reminder at least two weeks before expiry ([renewal](releases.md#infra_pr_token-renewal)) |
 | Repository variable `NIK_HELMRELEASE_PATH` | Promotion target | Set after the onboarding HelmRelease merges ([first onboarding](releases.md#first-onboarding)) |

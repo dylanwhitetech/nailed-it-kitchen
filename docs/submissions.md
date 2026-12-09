@@ -112,11 +112,10 @@ published in either case.
 
 ## Turning submissions on or off
 
-With the Helm chart, set `submissions.enabled` in the deployment repository's values. The current
-chart defaults this value to `false` and passes it as `SUBMISSIONS_ENABLED`, overriding the API's
-default of `true`. Commit the change and let Flux roll it out; manual cluster edits are reverted.
-Keep production submissions off until the publisher, Turnstile and owner-verification gates
-above are met.
+With the Helm chart, set `submissions.enabled` in the deployment repository's values. The chart
+defaults it to `true`, matching the API, and passes it as `SUBMISSIONS_ENABLED`. Submissions stay
+unavailable until the publisher and Turnstile above are configured. To pause them, set it to
+`false`. Commit the change and let Flux roll it out; manual cluster edits are reverted.
 
 - **In-flight requests:** each request reads the switch once, when it starts. A request that has
   already passed the switch continues through validation, Turnstile and publishing. When

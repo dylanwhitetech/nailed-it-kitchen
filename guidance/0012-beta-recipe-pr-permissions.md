@@ -1,7 +1,7 @@
 # 0012: GitHub App permissions for recipe-only PRs
 
 ## Status
-Accepted
+Accepted; its permission gate is recorded as met in [0024](0024-verified-app-permissions-and-chart-switch-on.md).
 
 ## Context
 The verified App setup grants Issues write and Metadata read. It does not establish
