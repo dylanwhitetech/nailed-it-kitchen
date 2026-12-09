@@ -1,7 +1,7 @@
 # 0008: Lightweight agentic baseline
 
 ## Status
-Accepted
+Superseded by [0022](0022-icm-agentic-context-structure.md)
 
 ## Context
 Copilot customizations had grown into several agents and a long instruction file. Research shows repository overviews in context files do not help agents and add cost, and full Agentic Context Engineering is too heavy for this team.

@@ -133,8 +133,8 @@ and Node for the checks below; host installations are optional.
    Backend tests use a separate disposable database, not browsing data.
    Native alternatives are in [backend](docs/backend.md), [frontend](docs/frontend.md) and
    [recipe](docs/recipe-format.md#validate-recipes-locally) docs. [CI](docs/ci.md) runs
-   checks on every pull request and lists their local equivalents. The optional Post-beta
-   `local-preflight` skill is not required.
+   checks on every pull request and lists their local equivalents. Agents follow the
+   `local-validate` skill to pick and run the checks for a change.
 6. Stop while retaining data: `docker compose --profile checks down`.
    Start again with `docker compose up --build`; migrations and seed rerun idempotently,
    retaining recipe identity and view counts.
@@ -157,24 +157,28 @@ the Copilot CLI and the Copilot cloud agent on GitHub.
 
 | File | What it does |
 |------|--------------|
-| `AGENTS.md` | Canonical rules for agents and humans (source of truth). `.github/copilot-instructions.md` points to it. |
+| `AGENTS.md` | Short router: task → agent/skill/guidance, plus hard rules. `.github/copilot-instructions.md` points to it. |
 | `guidance/` | Lasting decisions (architecture, stack, deployment). Check before new work; update in the same PR. |
-| `.github/instructions/*.instructions.md` | Extra rules for certain paths (code review, Copilot authoring). |
-| `.github/agents/naileditkitchen-main.agent.md` | **Main agent: select it for each session.** Plans, implements, and delegates. |
-| `.github/agents/naileditkitchen-test.agent.md` | Writes and runs tests (background subagent or its own session). |
-| `.github/agents/naileditkitchen-deploy.agent.md` | Releases, promotion PRs to k3s-infrastructure, read-only rollout checks. |
+| `.github/instructions/*.instructions.md` | Rules for certain paths: backend, frontend, Helm chart, engineering standards, code review, agentic structure, Copilot authoring. |
+| `.github/agents/naileditkitchen-main.agent.md` | **Main (development) agent: select it for each session.** Plans, implements, and delegates. |
+| `.github/agents/naileditkitchen-test.agent.md` | Tests and verifies development changes, usually in a separate session. |
+| `.github/agents/naileditkitchen-deploy.agent.md` | Local deployment for testing; production releases via promotion PRs to k3s-infrastructure, with read-only rollout checks. |
+| `.github/skills/local-validate/` | Picks and runs the local checks for the changed paths, including Docker and Windows notes. |
+| `.github/skills/release-promote/` | Release and GitOps promotion steps, linking the k3s-infrastructure promotion contract. |
+| `.github/skills/session-handoff/` | Hands work to the test or deploy agent, sends revisions, and checks that parallel work composes. |
 | `.github/skills/gh-issue-drafter/` | Drafts from the target repo's actual issue form and reconciles labels, epics, dependencies, and Project fields. |
 | `.github/skills/gh-pr-drafter/` | Issue-prefixed branch/PR names, Conventional Commit messages, and the PR template. |
 | `.github/skills/visual-explanation/` | Explains a topic with a concise visual or focused, accessible HTML artifact. |
 | `.github/skills/field-notes/` | Records agentic learnings/blockers in the session folder (never the repo) for a curator. |
-| `.github/skills/copilot-authoring/` | Standards for agents, skills, instructions and templates, plus the resource catalogue `references.md`. |
+| `.github/skills/copilot-authoring/` | Standards and the "where does this go" table for agents, skills, instructions and templates, plus the resource catalogue `references.md`. |
+| `scripts/check_agentic_structure.py` | CI checks required agent/skill frontmatter, guidance Status, and resolvable paths; reports optional size and workflow-structure recommendations. |
 
 Code review uses the built-in Copilot code review on GitHub, guided by
 `.github/instructions/code-review.instructions.md`.
 
-[`AGENTS.md`](AGENTS.md) defines our shared engineering standards and sourced code-documentation
-rules: Google-style Python docstrings, TSDoc for reusable TypeScript/React APIs, and intentional
-FastAPI/Helm documentation.
+Engineering standards and code-documentation rules (Google-style Python docstrings, TSDoc for
+reusable TypeScript/React APIs, intentional FastAPI/Helm documentation) live in the path-specific
+`.github/instructions/` files. Git conventions live in the `gh-pr-drafter` skill.
 Branch names and PR titles use `<type>/<issue-number>-<short-hyphenated-description>`
 (e.g. `feat/1234-add-feature-x`), with only `feat`, `fix`, `cicd`, or `chore`.
 Commit messages separately follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).

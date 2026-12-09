@@ -15,7 +15,7 @@
 ## Validation
 
 - [ ] Tested locally with Docker (README "Run & test locally (Docker)")
-- [ ] `local-preflight` skill passed (once it exists, issue S16)
+- [ ] `local-validate` skill checks passed for the changed paths
 - [ ] Backend: `ruff check` + `pytest` (when backend changed)
 - [ ] Frontend: `npm run lint` + `npm test` + `npm run build` (when frontend changed)
 - [ ] Recipes: schema validation passed (when `recipes/` changed)
@@ -38,7 +38,7 @@
 ## AI customization checklist
 
 - [ ] Not applicable
-- [ ] I updated `AGENTS.md` and the agent/skill rosters (`AGENTS.md`, README) as needed
+- [ ] I updated the `AGENTS.md` routing table and README roster as needed, and `python scripts/check_agentic_structure.py` passes
 - [ ] I checked `github/awesome-copilot` for prior art before adding a new skill or agent
 - [ ] I noted the upstream `Source:` and the official GitHub docs used for any new agent or skill
 
