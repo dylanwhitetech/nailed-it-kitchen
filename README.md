@@ -172,6 +172,10 @@ the Copilot CLI and the Copilot cloud agent on GitHub.
 | `.github/skills/local-validate/` | Picks and runs the local checks for the changed paths, including Docker and Windows notes. |
 | `.github/skills/release-promote/` | Release and GitOps promotion steps, linking the k3s-infrastructure promotion contract. |
 | `.github/skills/session-handoff/` | Hands work to the test or deploy agent, sends revisions, and checks that parallel work composes. |
+| `.github/skills/kickoff-batch/` | Creates child sessions as few batched assignments that inherit the selected model baseline, with bounded escalation. |
+| `.github/skills/child-report/` | One final handoff per child session, no progress messages. |
+| `.github/skills/recipe-import/` | Bulk recipe import and removal with `scripts/import_recipes.py`. |
+| `.github/skills/pr-status/` | PR, review-thread and release status with `scripts/pr_status.py` and `scripts/release_verify.py`. |
 | `.github/skills/gh-issue-drafter/` | Drafts from the target repo's actual issue form and reconciles labels, epics, dependencies, and Project fields. |
 | `.github/skills/gh-pr-drafter/` | Issue-prefixed branch/PR names, Conventional Commit messages, and the PR template. |
 | `.github/skills/visual-explanation/` | Explains a topic with a concise visual or focused, accessible HTML artifact. |

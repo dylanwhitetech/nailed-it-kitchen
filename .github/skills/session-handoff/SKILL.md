@@ -26,7 +26,9 @@ platform's agent and subagent behavior.
    deploy. Include relevant prerequisites and constraints.
 3. **Keep noisy results compact.** Ask for the outcome, failed checks with exact commands and
    results, unrun checks, and log file paths. Do not paste raw logs; use `local-validate` for
-   repository check selection and reporting.
+   repository check selection and reporting. Children report once, per
+   [`child-report`](../child-report/SKILL.md); create them per
+   [`kickoff-batch`](../kickoff-batch/SKILL.md).
 4. **Address follow-up sessions by full ID.** Pass full session IDs from `list_sessions_and_chats` to
    `get_session`; never prefixes or names.
 5. **Treat a revision after a completed report as new work.** Start a new assignment; do not reuse
