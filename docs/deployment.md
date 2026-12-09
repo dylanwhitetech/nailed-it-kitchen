@@ -85,10 +85,11 @@ API Deployment and current revision's migration Job. It fails closed if either c
 
 CronJob `<release>-backup` (`backup.schedule`, default `30 3 * * *`, `concurrencyPolicy: Forbid`)
 runs `pg_dump --format=custom` with the PostgreSQL operand image into the backup PVC as
-`naileditkitchen-<UTC yyyymmddThhmmssZ>.dump`. It writes `.partial`, verifies the file with
-`pg_restore --list`, then renames it and logs `wrote /backups/<file>`. Only after a successful
-dump does it delete dumps older than `backup.retentionDays` (default 14, `find -mtime`) and stale
-`.partial` files. Failed Jobs are kept (`backup.failedJobsHistoryLimit`) for inspection; backup
+`naileditkitchen-<UTC yyyymmddThhmmssZ>.dump`. It first deletes stale `.partial` files (older than
+an hour) left by interrupted runs, so they cannot fill the volume and block later backups. It then
+writes `.partial`, verifies the file with `pg_restore --list`, renames it and logs
+`wrote /backups/<file>`. Only after a successful, verified dump does it delete completed dumps
+older than `backup.retentionDays` (default 14, `find -mtime`). Failed Jobs are kept (`backup.failedJobsHistoryLimit`) for inspection; backup
 freshness alerting and the restore runbook live in `dylanwhitetech/k3s-infrastructure`. A Job
 created manually from the CronJob does not update the CronJob's last successful time.
 

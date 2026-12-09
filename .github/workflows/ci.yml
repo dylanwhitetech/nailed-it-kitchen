@@ -152,6 +152,20 @@ jobs:
           if helm template naileditkitchen "$CHART" --set api.image.tag=latest --set web.image.tag=latest > /dev/null 2>&1; then
             echo "::error::chart rendered with a latest image tag"; exit 1
           fi
+          # Name limits: every valid (up to 53-character) release name, in each fullname branch, must
+          # keep resource names within Kubernetes limits (CronJob 52, others 63).
+          long_release="naileditkitchen-$(printf 'x%.0s' {1..37})"
+          other_release="$(printf 'y%.0s' {1..53})"
+          for args in "$long_release" "$other_release" \
+            "short --set fullnameOverride=$(printf 'z%.0s' {1..60})"; do
+            # shellcheck disable=SC2086
+            helm template $args "$CHART" --namespace naileditkitchen \
+              --set api.image.tag=ci --set web.image.tag=ci \
+              --api-versions monitoring.coreos.com/v1 \
+              | awk '/^kind: /{kind=$2} /^  name: /{n=length($2); max=(kind=="CronJob")?52:63;
+                  if (n>max) {printf "::error::%s %s is %d characters (limit %d)\n", kind, $2, n, max; bad=1}}
+                  END{exit bad}'
+          done
       - name: Build smoke-test images
         run: |
           docker build -t naileditkitchen-api:smoke-1 -f backend/Dockerfile .

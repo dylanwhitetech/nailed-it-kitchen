@@ -57,16 +57,18 @@ spec:
               image: {{ .Values.database.imageName }}
               imagePullPolicy: IfNotPresent
               command: ["/bin/sh", "-c"]
-              # Writes a custom-format dump atomically, then prunes only after a successful dump.
+              # Clears stale partial dumps first so they cannot fill the volume, writes a custom-format
+              # dump atomically, then prunes completed dumps only after a verified dump.
               args:
                 - |
                   set -eu
+                  # concurrencyPolicy Forbid and the 30-minute deadline mean no live dump is an hour old.
+                  find /backups -maxdepth 1 -type f -name 'naileditkitchen-*.dump.partial' -mmin +60 -print -delete
                   name="naileditkitchen-$(date -u +%Y%m%dT%H%M%SZ).dump"
                   pg_dump --format=custom --no-password --file="/backups/${name}.partial"
                   pg_restore --list "/backups/${name}.partial" > /dev/null
                   mv "/backups/${name}.partial" "/backups/${name}"
                   echo "wrote /backups/${name}"
-                  find /backups -maxdepth 1 -type f -name 'naileditkitchen-*.dump.partial' -mmin +60 -delete
                   find /backups -maxdepth 1 -type f -name 'naileditkitchen-*.dump' -mtime +"${RETENTION_DAYS}" -print -delete
               env:
                 - name: PGHOST
