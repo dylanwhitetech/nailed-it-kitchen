@@ -26,6 +26,7 @@ the test agent's commands. Procedures stay in their documented homes and are lin
    | `compose.yaml` | `docker compose --profile checks config --quiet`, then the stack with health endpoints (step 2) and both Compose check services ([README step 5](../../../README.md#run--test-locally-docker)) |
    | `Dockerfile`s | Multi-arch `docker buildx build` ([CI docs](../../../docs/ci.md#run-the-same-checks-locally)) |
    | `AGENTS.md`, `.github/**`, `guidance/**`, `docs/**` | `python scripts/check_agentic_structure.py` and the LF check below |
+   | `scripts/pr_status.py`, `release_verify.py`, `import_recipes.py` | `python -m unittest discover -s scripts -p 'test_ops_scripts.py'` (needs `recipes/requirements.txt`) and `python -m ruff check scripts` |
    | `scripts/check_agentic_structure.py` | Also `python -m unittest discover -s scripts -p 'test_check_agentic_structure.py'` |
 
 2. For a local deployment or end-to-end check, follow

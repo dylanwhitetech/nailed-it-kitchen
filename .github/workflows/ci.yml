@@ -105,10 +105,12 @@ jobs:
         run: python recipes/validate.py
       - name: Validator and fixture tests
         run: python -m pytest recipes
+      - name: Ops script tests
+        run: python -m unittest discover -s scripts -p 'test_ops_scripts.py'
       - name: Ruff
         run: |
-          python -m ruff check recipes
-          python -m ruff format --check recipes
+          python -m ruff check recipes scripts/pr_status.py scripts/release_verify.py scripts/import_recipes.py scripts/test_ops_scripts.py
+          python -m ruff format --check recipes scripts/pr_status.py scripts/release_verify.py scripts/import_recipes.py scripts/test_ops_scripts.py
 
   release-tooling:
     name: Release tooling

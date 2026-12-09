@@ -34,7 +34,8 @@ Source: adapted from awesome-copilot
 - `gh pr list --json author` reports Dependabot as `app/dependabot`; inspect `author.login` before filtering.
 
 **Skills:** `gh-issue-drafter`, `local-validate`, `gh-pr-drafter`, `session-handoff`,
-`field-notes`, `copilot-authoring` (customization changes), `visual-explanation` (on request).
+`field-notes`, `copilot-authoring` (customization changes), `visual-explanation` (on request),
+`kickoff-batch` and `child-report` (child sessions), `pr-status`, `recipe-import`.
 
 ## References
 
