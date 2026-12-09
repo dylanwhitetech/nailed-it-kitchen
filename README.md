@@ -15,9 +15,8 @@ The first usable release is the **beta**; advanced recipe grids and other extras
 - [@dylanwhitetech](https://github.com/dylanwhitetech)
 - [@ArthurW2](https://github.com/ArthurW2), Principal Engineer (frontend)
 
-Both are collaborators. GitHub automatically requests review from `@dylanwhitetech` (see
-[`CODEOWNERS`](.github/CODEOWNERS)); request Arthur's review when needed. Issues are unassigned;
-pick any ready issue whose actual prerequisites are complete.
+Both of us own the whole repo (see `CODEOWNERS`). Issues are unassigned; pick any ready issue whose
+actual prerequisites are complete.
 
 > **Contributions:** this repo is public but does not accept outside issues or PRs.
 > Recipe submissions are planned through the app; feedback is Post-beta. See
