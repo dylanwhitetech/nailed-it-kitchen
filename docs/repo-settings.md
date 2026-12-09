@@ -17,8 +17,8 @@ Live settings last verified 2026-12-08; recheck GitHub before relying on them.
 
 ## Required CI checks
 
-The `main` ruleset has no named CI checks yet. After the [CI checks](ci.md) have run, the owner
-decides which to require, updates the live ruleset, and keeps `.github/rulesets/main.json` in sync.
+The `main` ruleset currently requires no named CI checks. The [CI checks](ci.md) report results on
+pull requests; the active ruleset is the source of truth for which checks are required.
 
 ## Automated dependency checks
 
@@ -30,14 +30,6 @@ decides which to require, updates the live ruleset, and keeps `.github/rulesets/
   high or critical vulnerabilities in runtime, development or unknown dependency scopes.
 - Container image vulnerability scanning is not adopted for beta, consistent with
   [guidance 0014](../guidance/0014-beta-dependency-and-security-checks.md).
-
-## Owner follow-up
-
-- Confirm Python and JavaScript/TypeScript are included in CodeQL's default setup.
-- Verify Copilot cloud-agent access in repository settings.
-- Decide how to handle unavailable Copilot content exclusions; the decision is tracked on the
-  project board.
-- Decide whether to require the dependency-review check.
 
 To renew the interaction limit, reapply it in GitHub and close its reminder on the same UTC date.
 The workflow uses that closure date to schedule the next reminder; it does not read the live
