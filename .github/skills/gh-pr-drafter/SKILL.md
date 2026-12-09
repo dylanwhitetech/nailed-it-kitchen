@@ -66,6 +66,9 @@ covers code, configuration, or workflows.
    PowerShell never cast `gh ... --jq .body` output (a line array) to a string, which flattens the
    body to one line; read the JSON object's `.body` instead, e.g.
    `(gh api repos/<repo>/pulls/N | ConvertFrom-Json).body`.
+   Prefer the conditional `update_pull_request` tool for body edits; if it is rejected as stale
+   ("no longer matches what your edit was based on"), merge the intended change into the returned
+   live body, retry with the returned `base_sha`, then read back.
 8. If removing a requested reviewer via REST `DELETE .../requested_reviewers` returns HTTP 422
    ("Could not resolve to User node with the global id of 'BOT_...'"), a pending Bot review
    request on the PR is the likely cause even if the request names only a human. Confirm with
