@@ -13,20 +13,21 @@ covers code, configuration, or workflows.
 
 ## Conventions
 
-- **Branch and PR title:** `<type>/<issue-number>-<short-hyphenated-description>`, e.g.
+- **Branch:** `<type>/<issue-number>-<short-hyphenated-description>`, e.g.
   `feat/1234-add-feature-x`. Types only `feat|fix|cicd|chore` (docs are `chore`); the positive
   GitHub issue number (not `S12`); lowercase kebab-case without spaces, underscores, or
   empty/consecutive hyphens. Use the current session branch; never rename an app-managed session
-  branch. If it does not conform, still give the PR a conforming title.
-- **Commits:** [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
+  branch.
+- **Commits and PR title:** [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
   `type(scope)!: imperative summary`, types `feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert`;
   mark breaking changes with `!` or a `BREAKING CHANGE:` footer. Commit types are independent of
   branch types (`ci:` commits on a `cicd/...` branch). Copilot-authored commits end with
   `Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>`.
-- **Squash:** slash-form PR titles are not Conventional Commits. Suggest a squash message in the PR
-  notes (e.g. `feat: add feature x`); the human merger sets it so release-please can version the
-  change. For release-please's own PRs, keep its release title as the squash message per
-  [release versioning](../../../docs/releases.md#versions).
+- **Releases:** the PR title becomes the squash commit that release-please reads, so choose its
+  type by release intent: `feat`, `fix`, `perf`, `revert` or `!` cut a release; other types do
+  not ([guidance 0024](../../../guidance/0024-conventional-pr-titles.md)). The `PR title` workflow
+  runs `python3 scripts/check_pr_title.py "<title>"`; run it before opening the PR. Mergers keep the
+  default squash title.
 
 ## Inputs
 
@@ -51,7 +52,7 @@ covers code, configuration, or workflows.
 
    ```sh
    git push -u origin HEAD
-   gh pr create --base main --title "feat/1234-add-feature-x" --body-file pr.md [--draft]
+   gh pr create --base main --title "feat: add feature x" --body-file pr.md [--draft]
    ```
 
 5. Verify the PR head is your commit: compare full SHAs (`git rev-parse HEAD` vs
@@ -75,12 +76,12 @@ covers code, configuration, or workflows.
 
 ## Output
 
-Outcome first, then the PR URL, title, linked issue, and the suggested squash message. Copilot
+Outcome first, then the PR URL, title, linked issue, and whether merging it cuts a release. Copilot
 code review runs automatically when the PR opens or is marked ready.
 
 ## Check
 
-The PR title and branch match the conventions, the body keeps every template heading with
+The branch matches the conventions, `scripts/check_pr_title.py` passes for the PR title, the body keeps every template heading with
 `Closes #N`, every checked validation box has a recorded command and result, and the live PR head
 SHA equals the local `HEAD`.
 

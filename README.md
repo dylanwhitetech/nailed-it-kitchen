@@ -182,11 +182,12 @@ Code review uses the built-in Copilot code review on GitHub, guided by
 Engineering standards and code-documentation rules (Google-style Python docstrings, TSDoc for
 reusable TypeScript/React APIs, intentional FastAPI/Helm documentation) live in the path-specific
 `.github/instructions/` files. Git conventions live in the `gh-pr-drafter` skill.
-Branch names and PR titles use `<type>/<issue-number>-<short-hyphenated-description>`
+Branch names use `<type>/<issue-number>-<short-hyphenated-description>`
 (e.g. `feat/1234-add-feature-x`), with only `feat`, `fix`, `cicd`, or `chore`.
-Commit messages separately follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
-Existing session-managed branches are not renamed. For squash merges, the human merger
-must use a Conventional Commit message rather than the slash-form PR title.
+Commit messages and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
+(e.g. `feat: add feature x`); the PR title becomes the squash commit that drives releases
+([guidance 0024](guidance/0024-conventional-pr-titles.md)), and the `PR title` workflow checks it.
+Existing session-managed branches are not renamed.
 
 ### Selecting the main agent
 

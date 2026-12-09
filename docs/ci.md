@@ -13,6 +13,7 @@ another push cannot cancel its pending image publication.
 | `Release tooling` | PRs, `main` | pytest and Ruff for `scripts/release`, the [release workflow](releases.md)'s publish/promote logic, using a fake command runner (nothing is published). |
 | `Helm chart applicability` | PRs, `main` | `helm lint` and `helm template` with pinned Helm (including checks that an unreleased chart or a `latest` tag does not render), then a disposable kind cluster with a pinned CloudNativePG operator runs [`deploy/chart/smoke-test.sh`](../deploy/chart/smoke-test.sh): fresh install (including the recipe sync CronJob), upgrade, backup and rollback. |
 | `Agentic structure` | PRs, `main` | Unit-tests and runs `scripts/check_agentic_structure.py`: checks required agent/skill frontmatter, guidance Status and resolvable paths; reports line budgets and skill section patterns as non-blocking recommendations. See [guidance 0022](../guidance/0022-icm-agentic-context-structure.md). |
+| `Conventional PR title` | PRs (separate [`PR title`](../.github/workflows/pr-title.yml) workflow, re-run on title edits) | Unit-tests and runs `scripts/check_pr_title.py`: the title must be a Conventional Commit header because it becomes the squash commit release-please reads. See [guidance 0024](../guidance/0024-conventional-pr-titles.md). |
 | `Image build (api)`, `Image build (web)` | PRs | Buildx builds `linux/amd64` and `linux/arm64` images without pushing them. |
 | `Image publish (api)`, `Image publish (web)` | pushes to `main` | After the Backend, Frontend, Recipes, Helm chart and Release tooling checks pass, builds both platforms and pushes one tag per image. |
 
@@ -75,6 +76,10 @@ docker stop nik-test-pg
 # Agentic structure
 python3 -m unittest discover -s scripts -p 'test_check_agentic_structure.py'
 python3 scripts/check_agentic_structure.py
+
+# PR title
+python3 -m unittest discover -s scripts -p 'test_check_pr_title.py'
+python3 scripts/check_pr_title.py "feat: add feature x"
 
 # Multi-arch images (a docker-container builder is needed for multi-platform builds)
 docker buildx create --name nik-multiarch --driver docker-container --use

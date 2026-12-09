@@ -35,9 +35,11 @@ flowchart LR
 
 ## Versions
 
-- release-please reads Conventional Commits on `main` (the squash message a human sets when
-  merging). `fix:` bumps the patch version. While the version is `0.x`, `feat:` and breaking
-  changes bump the minor version.
+- release-please reads Conventional Commits on `main`. PR titles are Conventional Commit
+  headers and become the squash commit, so mergers keep the default squash title; the
+  [`PR title`](../.github/workflows/pr-title.yml) workflow checks every title. `fix:` bumps the
+  patch version. While the version is `0.x`, `feat:` and breaking changes bump the minor version.
+  `perf:` and `revert:` also release; other types (`chore`, `ci`, `docs`, ...) do not.
 - The first release is `0.1.0`. The repository version, the Git tag `vX.Y.Z`, the GitHub Release
   and the chart version are always the same number.
 - The release PR is titled `chore(main): release X.Y.Z` and updates `CHANGELOG.md`, `version.txt`,

@@ -348,7 +348,7 @@ def test_publish_adds_exactly_one_schema_valid_file_and_opens_one_pr(publisher, 
     assert validate_recipe(stored, slug_from_filename="test-bread") == []
     assert stored == RECIPE
     assert [(p["head"], p["base"], p["body"], p["title"]) for p in github.pulls] == [
-        (result.branch, "main", BODY, "Add recipe: test-bread")
+        (result.branch, "main", BODY, "chore(recipes): add test-bread")
     ]
     assert result.url == github.pulls[0]["html_url"]
     assert [

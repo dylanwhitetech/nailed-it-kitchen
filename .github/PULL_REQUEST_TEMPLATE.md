@@ -1,5 +1,8 @@
 ## Summary
 
+<!-- PR title: a Conventional Commit header, e.g. `feat: add recipe search`. It becomes the squash
+commit that release-please reads; `feat`, `fix`, `perf`, `revert` or `!` cut a release
+(guidance/0024-conventional-pr-titles.md). Keep the default squash title when merging. -->
 <!-- Lead with the outcome in one or two lines (Minto: answer first), then key points. -->
 
 - 

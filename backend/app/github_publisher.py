@@ -556,7 +556,7 @@ class RecipePublisher:
             f"{self._repo_path}/pulls",
             operation="create pull request",
             json={
-                "title": f"Add recipe: {change.slug}",
+                "title": f"chore(recipes): add {change.slug}",
                 "head": change.branch,
                 "base": self._base_branch,
                 "body": pr_body,
