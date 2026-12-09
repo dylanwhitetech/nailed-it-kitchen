@@ -3,8 +3,9 @@
 This guide covers access, tools, and the first steps for developing Nailed It Kitchen.
 The repository is public, but only collaborators can contribute issues and pull requests.
 
-> **Current status:** The frontend shell, backend foundation and local Compose stack exist.
-> Recipe browsing/search and the complete submission flow remain beta work in progress.
+> **Current status:** recipe browsing, search, recipe pages, the paste/preview submission page,
+> the backend API, migrations and seed, and the local Compose stack are implemented. The site is
+> not live; production setup and verification follow [operations](operations.md).
 
 ## 1. Get access
 
@@ -42,9 +43,8 @@ git status
 ```
 
 Open the folder in VS Code. Read the README sections **Decisions & why**,
-**Run & test locally (Docker)**, and **AI-first workflow**. The
-[getting started roadmap](https://github.com/dylanwhitetech/nailed-it-kitchen/issues/2)
-and project board describe current work; select an issue whose actual prerequisites
+**Run & test locally (Docker)**, and **AI-first workflow**. The project board and the
+repository's open issues describe current work; select an issue whose actual prerequisites
 are complete rather than treating roadmap numbers as a mandatory sequence.
 
 ## 4. Try the main agent
@@ -62,8 +62,9 @@ Follow the
 [Run & test locally (Docker)](../README.md#run--test-locally-docker) instructions
 before pushing. Copy `.env.example` to `.env`, start
 services with `docker compose up --build`, and run the documented Docker checks.
-Postgres migrations and recipe seeding run before the API starts. No production
-GitHub credentials are needed; keep submissions disabled.
+Postgres migrations and recipe seeding run before the API starts. With the example
+configuration the local switch is on, but submissions stay unavailable because no GitHub
+publisher is configured. Never use production GitHub credentials locally.
 The README's `docker compose down -v` reset **deletes local volumes and their data**;
 use it only when you intend to reset the local database.
 

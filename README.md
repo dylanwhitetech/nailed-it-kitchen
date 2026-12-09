@@ -5,10 +5,12 @@ The first usable release is the **beta**; advanced recipe grids and other extras
 
 **URL:** https://naileditkitchen.dylanlabs.dev (not live yet)
 
-> **Status:** beta scope is agreed; the frontend shell exists and the rest of the application is in
-> progress. The site is not live yet. GitHub has one Beta delivery epic and a separate Post-beta
-> backlog. Follow actual prerequisites and native issue dependencies, not legacy phase or sequence
-> numbers.
+> **Status:** the beta application is built: browsing, keyword search, recipe pages, the
+> paste/preview submission page, the recipe PR publisher, migrations/seed, recipe sync, the Helm
+> chart and automated releases. The site is not live yet: first production onboarding, GitHub App
+> permission verification and a verified restore remain ([operations](docs/operations.md)).
+> GitHub has one Beta delivery epic and a separate Post-beta backlog. Follow actual prerequisites
+> and native issue dependencies, not legacy phase or sequence numbers.
 
 ## Team
 
@@ -63,9 +65,9 @@ It runs on a 3-node Raspberry Pi 4 (arm64) k3s cluster managed with Flux in
 
 ## How recipe submission works
 
-This is the agreed beta contract; the recipe format, validator, paste extraction rules and
-submission protections exist ([recipe format](docs/recipe-format.md),
-[recipe submissions](docs/submissions.md)); the submission form and GitHub publishing do not yet:
+This beta flow is implemented ([recipe format](docs/recipe-format.md),
+[recipe submissions](docs/submissions.md)); production use waits for the owner verification gates
+in [operations](docs/operations.md#pause-or-resume-submissions):
 
 1. Paste one recipe using the template below. Deterministic parsing produces an editable preview.
 2. Confirm the preview after the form warns that the submission will be public on GitHub.
@@ -93,7 +95,8 @@ are also accepted.
 
 The API switch defaults on, but the current Helm chart overrides it to off. Submissions also stay
 unavailable until Turnstile and GitHub publishing are configured. Disabling submissions leaves
-browsing/search available. Requests are
+browsing/search available; the server-side switch, not hiding the form, is what pauses them
+([emergency disable](docs/operations.md#pause-or-resume-submissions)). Requests are
 limited to 32 KiB and recipe content to 20,000 characters; text is validated, safely serialized and
 rendered as text, never executed. Malformed or ambiguous recipes must be corrected rather than
 guessed at. Human review still matters.
@@ -220,7 +223,7 @@ recipes/*.yaml   Reviewed plain-text recipes (docs/recipe-format.md)
 recipes/schema/  Recipe JSON Schema; recipes/validate.py validates and extracts
 recipes/source/  Original recipes used as test fixtures
 deploy/chart/    Helm chart and its kind smoke test (see docs/deployment.md)
-docs/            Contributor, CI, deployment, repository setup and recipe format
+docs/            Contributor, CI, deployment, operations, releases and recipe format
 guidance/        Lasting decisions (one record per decision)
 .github/         Copilot agents, skills, instructions, templates, workflows
 ```
