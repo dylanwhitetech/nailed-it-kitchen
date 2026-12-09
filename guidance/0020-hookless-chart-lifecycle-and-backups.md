@@ -1,7 +1,8 @@
 # 0020: Hookless chart lifecycle and verified pg_dump backups
 
 ## Status
-Accepted
+Superseded by [0023](0023-recipe-sync-without-release.md) for publishing recipe updates; its
+lifecycle, credential and backup decisions remain in force.
 
 ## Context
 Record 0004 requires CloudNativePG, an ordered migration/seed Job and nightly dumps, and notes

@@ -151,6 +151,35 @@ backup:
       cpu: 500m
       memory: 256Mi
 
+# recipeSync publishes reviewed recipe bundles (`recipes-*` releases) without an app release.
+recipeSync:
+  # enabled creates the sync CronJob and makes release seeding insert only missing recipes.
+  enabled: true
+  # suspend pauses scheduled sync runs without changing release seeding.
+  suspend: false
+  # schedule is the CronJob schedule; each run makes one unauthenticated GitHub API request.
+  schedule: "*/5 * * * *"
+  # timeZone is an optional IANA time zone for schedule.
+  timeZone: ""
+  # repository is the public owner/name whose newest recipe bundle release is synchronized.
+  repository: dylanwhitetech/nailed-it-kitchen
+  # activeDeadlineSeconds fails a sync run that takes longer than this.
+  activeDeadlineSeconds: 300
+  # backoffLimit is 0 because the next scheduled run retries.
+  backoffLimit: 0
+  # successfulJobsHistoryLimit keeps this many successful sync Jobs.
+  successfulJobsHistoryLimit: 1
+  # failedJobsHistoryLimit keeps this many failed sync Jobs for inspection and alerting.
+  failedJobsHistoryLimit: 3
+  # resources are the sync container requests and limits.
+  resources:
+    requests:
+      cpu: 20m
+      memory: 96Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
 # submissions configures public recipe submissions. Disabled by default.
 submissions:
   # enabled sets SUBMISSIONS_ENABLED; keep false until Turnstile and publishing are configured.

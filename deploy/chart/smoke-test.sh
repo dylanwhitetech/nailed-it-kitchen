@@ -34,10 +34,13 @@ install() {
     --set api.image.pullPolicy=Never --set web.image.pullPolicy=Never \
     --set database.storage.storageClass="$STORAGE_CLASS" --set database.storage.size=1Gi \
     --set backup.storage.existingClaim=smoke-backups \
+    --set recipeSync.suspend=true \
     --set monitoring.serviceMonitor.enabled=false
 }
 
 check_app() {
+  # Counts below must reflect this checkout, not whatever is published upstream.
+  [ "$(kc get "cronjob/$RELEASE-sync" -o jsonpath='{.spec.suspend}')" = "true" ]
   # Distinct local ports per phase, so a slow-exiting forwarder cannot shadow the next check.
   local PORT=$1 API_PORT=$2
   kubectl --context "$KUBE_CONTEXT" --namespace "$NAMESPACE" \
@@ -82,7 +85,7 @@ installation_id="$(kc get configmap "$RELEASE-lifecycle" -o jsonpath='{.data.ins
 kc wait --for=condition=Ready "cluster.postgresql.cnpg.io/$RELEASE-db" --timeout=60s
 kc wait --for=condition=Complete "job/$RELEASE-migrate-1" --timeout=60s
 kc get secret "$RELEASE-db-app" >/dev/null
-kc get "cronjob/$RELEASE-backup" "ingress/$RELEASE" >/dev/null
+kc get "cronjob/$RELEASE-backup" "cronjob/$RELEASE-sync" "ingress/$RELEASE" >/dev/null
 check_app 18080 18000
 
 echo "== Upgrade =="

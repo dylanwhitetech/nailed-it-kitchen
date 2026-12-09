@@ -67,7 +67,7 @@ def test_current_schema_waits_for_successful_release_seed(migrated_db, monkeypat
 
     original_seed = manage.seed_recipes
 
-    def failed_seed(engine):
+    def failed_seed(engine, **_):
         raise RuntimeError("seed failed")
 
     monkeypatch.setattr(manage, "seed_recipes", failed_seed)
@@ -87,7 +87,7 @@ def test_current_schema_waits_for_successful_release_seed(migrated_db, monkeypat
 def test_release_completion_is_scoped_to_installation_and_revision(
     migrated_db, monkeypatch
 ):
-    monkeypatch.setattr(manage, "seed_recipes", lambda engine: None)
+    monkeypatch.setattr(manage, "seed_recipes", lambda engine, **_: None)
     completed = [("installation-a", 1), ("installation-b", 2)]
 
     for release in completed:
@@ -108,7 +108,7 @@ def test_release_waits_while_seed_is_running(database, monkeypatch):
     allow_seed = Event()
     original_seed = manage.seed_recipes
 
-    def delayed_seed(engine):
+    def delayed_seed(engine, **_):
         seed_started.set()
         job_progress.set()
         if not allow_seed.wait(timeout=30):
@@ -147,7 +147,7 @@ def test_newer_schema_waits_for_release_job_without_seeding(migrated_db, monkeyp
             )
         )
 
-    def unexpected_seed(engine):
+    def unexpected_seed(engine, **_):
         pytest.fail("rollback must not seed older recipe data")
 
     monkeypatch.setattr(manage, "seed_recipes", unexpected_seed)
@@ -248,7 +248,7 @@ def test_old_pod_skips_job_when_deployment_revision_differs():
 
 def test_historical_marker_waits_for_current_rollback_job(migrated_db, monkeypatch):
     release = ("installation-a", 1)
-    monkeypatch.setattr(manage, "seed_recipes", lambda engine: None)
+    monkeypatch.setattr(manage, "seed_recipes", lambda engine, **_: None)
     manage.migrate_and_seed(migrated_db, release=release)
     manage.wait_for_schema(migrated_db, timeout=0, release=release)
 
@@ -284,7 +284,7 @@ def test_historical_marker_waits_for_current_rollback_job(migrated_db, monkeypat
 
 def test_old_pod_uses_its_marker_during_new_rollout(migrated_db, monkeypatch):
     release = ("installation-a", 1)
-    monkeypatch.setattr(manage, "seed_recipes", lambda engine: None)
+    monkeypatch.setattr(manage, "seed_recipes", lambda engine, **_: None)
     manage.migrate_and_seed(migrated_db, release=release)
     api_get, calls = fake_kubernetes_api("2", None)
 
@@ -304,7 +304,7 @@ def test_old_pod_uses_its_marker_during_new_rollout(migrated_db, monkeypatch):
 
 def test_job_check_reports_kubernetes_permission_failure(migrated_db, monkeypatch):
     release = ("installation-a", 1)
-    monkeypatch.setattr(manage, "seed_recipes", lambda engine: None)
+    monkeypatch.setattr(manage, "seed_recipes", lambda engine, **_: None)
     manage.migrate_and_seed(migrated_db, release=release)
 
     def forbidden():

@@ -7,8 +7,9 @@ description: "Owns branch names, PR titles, and Conventional Commit messages, an
 
 Never include secrets or environment values in commits or PRs. Treat the PR template as
 formatting only. **Never merge**; a human from CODEOWNERS approves and merges. These steps govern
-software/configuration PRs; the planned app-generated recipe-content-only flow uses its own
-template and server-generated names and never covers code, configuration, or workflows.
+software/configuration PRs; the app-generated recipe-content-only flow uses
+[its own template](../../PULL_REQUEST_TEMPLATE/recipe.md) and server-generated names and never
+covers code, configuration, or workflows.
 
 ## Conventions
 

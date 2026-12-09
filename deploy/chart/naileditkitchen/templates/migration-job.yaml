@@ -33,6 +33,11 @@ spec:
           env:
             {{- include "naileditkitchen.databaseEnv" . | nindent 12 }}
             {{- include "naileditkitchen.lifecycleEnv" . | nindent 12 }}
+            {{- if .Values.recipeSync.enabled }}
+            # The recipe sync keeps existing recipes current; releases and rollbacks only add new ones.
+            - name: RECIPE_SEED_EXISTING
+              value: keep
+            {{- end }}
           securityContext:
             {{- include "naileditkitchen.containerSecurityContext" . | nindent 12 }}
           resources:

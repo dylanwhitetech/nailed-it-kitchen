@@ -4,7 +4,12 @@
 seeds the reviewed recipes. ``--wait-for-database SECONDS`` first waits for PostgreSQL to accept
 connections. ``python -m backend.app.manage wait-for-schema --timeout SECONDS`` waits until
 the schema is ready and, when configured by Helm, this release's migration/seed run
-has completed. It never migrates.
+has completed. It never migrates. ``python -m backend.app.manage sync-recipes`` downloads the
+newest verified recipe bundle released by ``RECIPE_SYNC_REPOSITORY`` and upserts it into a
+database already at this image's schema, without an app release.
+
+``RECIPE_SEED_EXISTING=keep`` makes the migration/seed run insert only missing recipes, so a
+release or rollback does not overwrite content kept current by the sync.
 
 Every command exits nonzero with a message on failure or timeout.
 """
@@ -31,7 +36,15 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from backend.app.config import Settings
 from backend.app.database import create_database_engine
-from backend.app.seed import seed_recipes
+from backend.app.recipe_sync import (
+    Fetch,
+    RecipeSyncError,
+    SyncSource,
+    download_bundle,
+    http_fetch,
+)
+from backend.app.seed import seed_recipes, upsert_recipes
+from recipes.validate import RecipeError
 
 logger = logging.getLogger("backend.app.manage")
 
@@ -138,7 +151,11 @@ def wait_for_schema(
         logger.warning("database schema is newer than this image; continuing")
 
 
-def migrate_and_seed(engine: Engine, release: tuple[str, int] | None = None) -> None:
+def migrate_and_seed(
+    engine: Engine,
+    release: tuple[str, int] | None = None,
+    update_existing: bool = True,
+) -> None:
     """Upgrade to head and seed under an advisory lock.
 
     A database already migrated by a newer release is not downgraded or seeded with older
@@ -162,7 +179,7 @@ def migrate_and_seed(engine: Engine, release: tuple[str, int] | None = None) -> 
                 config.attributes["connection"] = connection
                 command.upgrade(config, "head")
                 connection.commit()
-                seed_recipes(engine)
+                seed_recipes(engine, update_existing=update_existing)
                 logger.info("database migrated to head and recipes seeded")
             if release is not None:
                 connection.execute(
@@ -181,6 +198,60 @@ def migrate_and_seed(engine: Engine, release: tuple[str, int] | None = None) -> 
             connection.commit()
 
 
+def sync_recipes(engine: Engine, source: SyncSource, fetch: Fetch = http_fetch) -> bool:
+    """Download the newest verified bundle and upsert it if the schema matches this image.
+
+    The download and verification finish before any lock is taken. The write is skipped,
+    returning false, while a migration/seed run holds the lifecycle lock or when the schema is
+    not this image's head (a release is migrating, or this image is older than the database).
+
+    Raises:
+        RecipeSyncError, RecipeError, OSError, ValueError: Download or verification failed;
+            nothing was written.
+    """
+    script = ScriptDirectory.from_config(alembic_config())
+    bundle = download_bundle(source, fetch)
+    with engine.connect() as connection:
+        locked = connection.scalar(
+            text("SELECT pg_try_advisory_lock(:id)"), {"id": MIGRATION_LOCK_ID}
+        )
+        connection.commit()
+        if not locked:
+            logger.info("a migration or sync is running; skipping recipe sync")
+            return False
+        try:
+            state = schema_state(connection, script)
+            connection.commit()
+            if state != "current":
+                logger.warning(
+                    "database schema is %s for this image; skipping recipe sync", state
+                )
+                return False
+            upsert_recipes(engine, bundle.recipes)
+            logger.info(
+                "synchronized %d recipes from %s %s (commit %s)",
+                len(bundle.recipes),
+                source.repository,
+                bundle.version,
+                bundle.commit,
+            )
+            return True
+        finally:
+            connection.rollback()
+            connection.execute(
+                text("SELECT pg_advisory_unlock(:id)"), {"id": MIGRATION_LOCK_ID}
+            )
+            connection.commit()
+
+
+def seed_update_existing_from_environment() -> bool:
+    """Read ``RECIPE_SEED_EXISTING`` (``update`` by default, or ``keep``)."""
+    mode = os.environ.get("RECIPE_SEED_EXISTING", "update")
+    if mode not in {"update", "keep"}:
+        raise ValueError("RECIPE_SEED_EXISTING must be update or keep")
+    return mode == "update"
+
+
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -195,6 +266,10 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         "wait-for-schema", help="wait until the schema is ready for this image"
     )
     schema.add_argument("--timeout", type=float, required=True, metavar="SECONDS")
+    commands.add_parser(
+        "sync-recipes",
+        help="upsert the newest recipe bundle released by the configured repository",
+    )
     args = parser.parse_args(argv)
     if args.wait_for_database < 0 or getattr(args, "timeout", 0) < 0:
         parser.error("timeouts must not be negative")
@@ -303,6 +378,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     try:
         release = release_from_environment()
+        update_existing = seed_update_existing_from_environment()
+        source = (
+            SyncSource.from_environment() if args.command == "sync-recipes" else None
+        )
         job_check = (
             release_job_check(release)
             if args.command == "wait-for-schema" and release is not None
@@ -316,12 +395,19 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "wait-for-schema":
             wait_for_schema(engine, args.timeout, release=release, job_check=job_check)
             logger.info("database schema is ready for this image")
+        elif source is not None:
+            sync_recipes(engine, source)
         else:
             if args.wait_for_database:
                 wait_for_database(engine, args.wait_for_database)
-            migrate_and_seed(engine, release=release)
+            migrate_and_seed(engine, release=release, update_existing=update_existing)
     except TimeoutError as exc:
         logger.error("%s", exc)
+        return 1
+    except (RecipeSyncError, RecipeError, OSError, ValueError) as exc:
+        if source is None:
+            raise
+        logger.error("recipe sync failed; nothing was written: %s", exc)
         return 1
     finally:
         engine.dispose()

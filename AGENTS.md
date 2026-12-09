@@ -41,8 +41,9 @@ Subagents get complete context and cannot delegate further.
 ## Hard rules
 
 - **Issue first.** Every software or configuration change maps to a GitHub issue. Exception: the
-  planned app-generated, recipe-content-only PR flow uses its own review template and
-  server-generated names, never for code, configuration, or workflow changes.
+  app-generated, recipe-content-only PR flow uses [its own review template](.github/PULL_REQUEST_TEMPLATE/recipe.md)
+  and server-generated names without a synthetic submission issue. This does not apply to code,
+  configuration, or workflow changes.
 - **Never merge to `main`.** Enforced by [`.github/rulesets/main.json`](.github/rulesets/main.json)
   and [`.github/CODEOWNERS`](.github/CODEOWNERS); admins can bypass, agents must not.
 - **No secrets, sensitive personal data, or private host details** anywhere in Git, issues, PRs,

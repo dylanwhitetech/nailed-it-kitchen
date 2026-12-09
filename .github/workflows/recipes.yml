@@ -1,0 +1,81 @@
+name: Recipe bundle
+
+# Trusted recipe publishing. Runs only after CI succeeds for a push to main in this repository
+# (never for pull request input), or by manual dispatch on main. When the reviewed recipes/ files
+# changed, it publishes them as a versioned bundle: a GitHub Release tagged
+# recipes-<UTC yyyymmddHHMMSS>-<short commit> with one recipes-bundle.json asset. The chart's
+# recipe sync CronJob downloads the newest bundle, so recipes go live without an app release.
+# Recipe files are untrusted data: they are parsed by the validator and never interpolated into
+# shell or workflow code. See docs/deployment.md#recipe-sync.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Publish recipe bundle
+    if: >-
+      github.repository == 'dylanwhitetech/nailed-it-kitchen' && (
+        (github.event_name == 'workflow_run'
+          && github.event.workflow_run.conclusion == 'success'
+          && github.event.workflow_run.event == 'push'
+          && github.event.workflow_run.head_repository.full_name == github.repository)
+        || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: recipe-bundle
+      cancel-in-progress: false
+    permissions:
+      contents: write # create the recipes-* tag and GitHub Release
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: recipes/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r recipes/requirements.txt
+      - name: Build and publish when recipes changed
+        run: |
+          set -euo pipefail
+          commit="$(git rev-parse HEAD)"
+          tip="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          if [ "$commit" != "$tip" ]; then
+            echo "main moved on to $tip; its own run publishes the newer recipes."
+            exit 0
+          fi
+
+          tag="recipes-$(date -u +%Y%m%d%H%M%S)-${commit:0:7}"
+          content="$(python -m recipes.bundle build --version "$tag" --commit "$commit" \
+            --output dist/recipes-bundle.json)"
+
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq \
+            '[.[] | select(.draft == false) | .tag_name
+              | select(test("^recipes-[0-9]{14}-[0-9a-f]{7}$"))] | max // empty')"
+          if [ -n "$latest" ]; then
+            gh release download "$latest" --repo "$GITHUB_REPOSITORY" \
+              --pattern recipes-bundle.json --dir previous
+            previous="$(python -c 'import json, sys; print(json.load(open(sys.argv[1]))["content_sha256"])' \
+              previous/recipes-bundle.json)"
+            if [ "$previous" = "$content" ]; then
+              echo "Recipes are unchanged since $latest; nothing to publish."
+              exit 0
+            fi
+          fi
+
+          gh release create "$tag" dist/recipes-bundle.json --repo "$GITHUB_REPOSITORY" \
+            --target "$commit" --latest=false --title "Recipes $tag" \
+            --notes "Reviewed recipes/ at $commit (content sha256 $content). Published by the recipe bundle workflow; the recipe sync CronJob applies it."
+          echo "Published $tag."

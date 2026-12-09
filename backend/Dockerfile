@@ -6,8 +6,10 @@ RUN pip install --no-cache-dir -r backend/requirements.txt \
     && useradd --system --uid 10001 --create-home app
 COPY backend backend
 COPY recipes/validate.py recipes/validate.py
+COPY recipes/bundle.py recipes/bundle.py
 COPY recipes/schema recipes/schema
 COPY recipes/*.yaml recipes/
+COPY .github/PULL_REQUEST_TEMPLATE/recipe.md .github/PULL_REQUEST_TEMPLATE/recipe.md
 
 USER 10001
 EXPOSE 8000

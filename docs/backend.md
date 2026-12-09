@@ -163,6 +163,14 @@ file does **not** delete its database row. Changing a slug creates a new row and
 one in place; explicitly plan any retirement or redirect separately. An empty recipe directory
 or invalid input fails rather than silently emptying or partially updating the database.
 
+`python -m backend.app.manage sync-recipes` upserts the newest versioned recipe bundle released by
+`RECIPE_SYNC_REPOSITORY` (`owner/name`), after checking its published digest and revalidating every
+recipe with the same schema, so merged recipes publish without an app release. It skips (exit 0)
+while the lifecycle lock is held or the schema is not this image's head, and exits 1 without
+writing on any download or verification error. `RECIPE_SEED_EXISTING=keep` (default `update`)
+makes `python -m backend.app.manage` insert only missing recipes, so a release or rollback does
+not revert synced content. See [recipe sync](deployment.md#recipe-sync).
+
 To add a later field, update the SQLAlchemy model and generate a revision with
 `.venv/bin/python -m alembic -c backend/alembic.ini revision --autogenerate -m "add field"`.
 Review and edit the generated upgrade and downgrade, including defaults and any existing-data
