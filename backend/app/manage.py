@@ -5,8 +5,8 @@ seeds the reviewed recipes. ``--wait-for-database SECONDS`` first waits for Post
 connections. ``python -m backend.app.manage wait-for-schema --timeout SECONDS`` waits until
 the schema is ready and, when configured by Helm, this release's migration/seed run
 has completed. It never migrates. ``python -m backend.app.manage sync-recipes`` downloads the
-reviewed ``recipes/`` files from ``RECIPE_SYNC_REPOSITORY`` at ``RECIPE_SYNC_REF`` and upserts
-them into a database already at this image's schema, without a release.
+newest verified recipe bundle released by ``RECIPE_SYNC_REPOSITORY`` and upserts it into a
+database already at this image's schema, without an app release.
 
 ``RECIPE_SEED_EXISTING=keep`` makes the migration/seed run insert only missing recipes, so a
 release or rollback does not overwrite content kept current by the sync.
@@ -20,7 +20,6 @@ import logging
 import os
 import ssl
 import sys
-import tempfile
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -41,10 +40,10 @@ from backend.app.recipe_sync import (
     Fetch,
     RecipeSyncError,
     SyncSource,
-    download_recipes,
+    download_bundle,
     http_fetch,
 )
-from backend.app.seed import seed_recipes
+from backend.app.seed import seed_recipes, upsert_recipes
 from recipes.validate import RecipeError
 
 logger = logging.getLogger("backend.app.manage")
@@ -200,45 +199,49 @@ def migrate_and_seed(
 
 
 def sync_recipes(engine: Engine, source: SyncSource, fetch: Fetch = http_fetch) -> bool:
-    """Download the reviewed recipes and upsert them if the schema matches this image.
+    """Download the newest verified bundle and upsert it if the schema matches this image.
 
-    The download finishes before any lock is taken. The write is skipped, returning false,
-    while a migration/seed run holds the lifecycle lock or when the schema is not this image's
-    head (a release is migrating, or this image is older than the database).
+    The download and verification finish before any lock is taken. The write is skipped,
+    returning false, while a migration/seed run holds the lifecycle lock or when the schema is
+    not this image's head (a release is migrating, or this image is older than the database).
 
     Raises:
-        RecipeSyncError, RecipeError, OSError, ValueError: Download or validation failed;
+        RecipeSyncError, RecipeError, OSError, ValueError: Download or verification failed;
             nothing was written.
     """
     script = ScriptDirectory.from_config(alembic_config())
-    with tempfile.TemporaryDirectory(prefix="recipes-") as directory:
-        sha = download_recipes(source, Path(directory), fetch)
-        with engine.connect() as connection:
-            locked = connection.scalar(
-                text("SELECT pg_try_advisory_lock(:id)"), {"id": MIGRATION_LOCK_ID}
+    bundle = download_bundle(source, fetch)
+    with engine.connect() as connection:
+        locked = connection.scalar(
+            text("SELECT pg_try_advisory_lock(:id)"), {"id": MIGRATION_LOCK_ID}
+        )
+        connection.commit()
+        if not locked:
+            logger.info("a migration or sync is running; skipping recipe sync")
+            return False
+        try:
+            state = schema_state(connection, script)
+            connection.commit()
+            if state != "current":
+                logger.warning(
+                    "database schema is %s for this image; skipping recipe sync", state
+                )
+                return False
+            upsert_recipes(engine, bundle.recipes)
+            logger.info(
+                "synchronized %d recipes from %s %s (commit %s)",
+                len(bundle.recipes),
+                source.repository,
+                bundle.version,
+                bundle.commit,
+            )
+            return True
+        finally:
+            connection.rollback()
+            connection.execute(
+                text("SELECT pg_advisory_unlock(:id)"), {"id": MIGRATION_LOCK_ID}
             )
             connection.commit()
-            if not locked:
-                logger.info("a migration or sync is running; skipping recipe sync")
-                return False
-            try:
-                state = schema_state(connection, script)
-                connection.commit()
-                if state != "current":
-                    logger.warning(
-                        "database schema is %s for this image; skipping recipe sync",
-                        state,
-                    )
-                    return False
-                seed_recipes(engine, Path(directory))
-                logger.info("recipes synchronized from %s@%s", source.repository, sha)
-                return True
-            finally:
-                connection.rollback()
-                connection.execute(
-                    text("SELECT pg_advisory_unlock(:id)"), {"id": MIGRATION_LOCK_ID}
-                )
-                connection.commit()
 
 
 def seed_update_existing_from_environment() -> bool:
@@ -265,7 +268,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     schema.add_argument("--timeout", type=float, required=True, metavar="SECONDS")
     commands.add_parser(
         "sync-recipes",
-        help="upsert the reviewed recipes from the configured repository",
+        help="upsert the newest recipe bundle released by the configured repository",
     )
     args = parser.parse_args(argv)
     if args.wait_for_database < 0 or getattr(args, "timeout", 0) < 0:

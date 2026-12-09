@@ -1,5 +1,6 @@
 """Validate reviewed recipe files and synchronize them into PostgreSQL."""
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -9,7 +10,7 @@ from sqlalchemy.dialects.postgresql import insert
 from backend.app.config import Settings
 from backend.app.database import create_database_engine
 from backend.app.models import Recipe
-from recipes.validate import RecipeError, validate_file
+from recipes.bundle import read_recipes
 
 RECIPES_DIR = Path(__file__).resolve().parents[2] / "recipes"
 CONTENT_FIELDS = ("title", "source", "ingredients", "instructions", "notes")
@@ -29,22 +30,19 @@ def seed_recipes(
         OSError: A recipe cannot be read.
         sqlalchemy.exc.SQLAlchemyError: The database operation fails.
     """
-    paths = sorted(recipes_dir.glob("*.yaml"))
-    if not paths:
-        raise RecipeError([f"{recipes_dir}: no recipe files found"])
+    upsert_recipes(engine, read_recipes(recipes_dir), update_existing=update_existing)
 
-    recipes: list[dict[str, Any]] = []
-    for path in paths:
-        try:
-            recipe = validate_file(path)
-        except RecipeError as exc:
-            raise RecipeError([f"{path}: {error}" for error in exc.errors]) from exc
-        recipes.append(
-            {**recipe, "source": recipe.get("source"), "notes": recipe.get("notes")}
-        )
 
+def upsert_recipes(
+    engine: Engine, recipes: Sequence[dict[str, Any]], update_existing: bool = True
+) -> None:
+    """Atomically upsert already-validated recipes by slug; see :func:`seed_recipes`."""
+    rows = [
+        {**recipe, "source": recipe.get("source"), "notes": recipe.get("notes")}
+        for recipe in recipes
+    ]
     with engine.begin() as connection:
-        for recipe in recipes:
+        for recipe in rows:
             statement = insert(Recipe).values(**recipe)
             if not update_existing:
                 connection.execute(

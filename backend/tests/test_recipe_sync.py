@@ -1,34 +1,51 @@
-"""Recipe sync from a reviewed commit, without a release."""
+"""Recipe sync from a published, versioned recipe bundle, without an app release."""
 
+import hashlib
 import json
 
 import pytest
-from conftest import RECIPES
 
 from backend.app import manage
 from backend.app.recipe_sync import (
     API_URL,
-    RAW_URL,
+    DOWNLOAD_URL,
     RecipeSyncError,
     SyncSource,
-    download_recipes,
+    download_bundle,
 )
+from recipes.bundle import ASSET_NAME, build_bundle, read_recipes
+from recipes.validate import RecipeError
 
-SOURCE = SyncSource("owner/repo", "main")
-SHA = "a" * 40
+SOURCE = SyncSource("owner/repo")
+COMMIT = "a" * 40
+VERSION = "recipes-20260101000000-aaaaaaa"
+RELEASES = f"{API_URL}/repos/owner/repo/releases?per_page=100"
 
 
-def github(files: dict[str, bytes], listing=None, sha: str = SHA):
-    """Return a fake fetch serving one commit of ``recipes/``."""
-    if listing is None:
-        listing = [{"name": name, "type": "file"} for name in files]
-    responses = {
-        f"{API_URL}/repos/owner/repo/commits/main": sha.encode(),
-        f"{API_URL}/repos/owner/repo/contents/recipes?ref={sha}": json.dumps(
-            listing
-        ).encode(),
-        **{f"{RAW_URL}/owner/repo/{sha}/recipes/{n}": c for n, c in files.items()},
+def asset_url(version: str) -> str:
+    return f"{DOWNLOAD_URL}/owner/repo/releases/download/{version}/{ASSET_NAME}"
+
+
+def bundle_bytes(recipes=None, version: str = VERSION) -> bytes:
+    return build_bundle(
+        read_recipes() if recipes is None else recipes, version=version, commit=COMMIT
+    )
+
+
+def release(version: str = VERSION, data: bytes | None = None, **changes) -> dict:
+    digest = f"sha256:{hashlib.sha256(data or b'').hexdigest()}"
+    return {
+        "tag_name": version,
+        "draft": False,
+        "assets": [{"name": ASSET_NAME, "digest": digest}],
+        **changes,
     }
+
+
+def github(releases: list, assets: dict[str, bytes]):
+    """Return a fake fetch serving a release listing and its assets."""
+    responses = {RELEASES: json.dumps(releases).encode()}
+    responses.update({asset_url(v): data for v, data in assets.items()})
     requested = []
 
     def fetch(url, accept, limit):
@@ -42,43 +59,63 @@ def github(files: dict[str, bytes], listing=None, sha: str = SHA):
     return fetch
 
 
-def reviewed_files(**overrides: bytes) -> dict[str, bytes]:
-    files = {path.name: path.read_bytes() for path in RECIPES.glob("*.yaml")}
-    return {**files, **overrides}
+def published(recipes=None, version: str = VERSION):
+    data = bundle_bytes(recipes, version)
+    return github([release(version, data)], {version: data})
 
 
-def test_downloads_only_top_level_recipes_from_the_pinned_commit(tmp_path):
-    files = reviewed_files()
-    listing = [{"name": name, "type": "file"} for name in files] + [
-        {"name": "validate.py", "type": "file"},
-        {"name": "nested", "type": "dir"},
-        {"name": "../escape.yaml", "type": "file"},
-        {"name": "Upper.yaml", "type": "file"},
-    ]
-    fetch = github(files, listing)
+def test_downloads_the_newest_recipe_release_only():
+    newer = "recipes-20260102000000-bbbbbbb"
+    old, new = bundle_bytes(), bundle_bytes(version=newer)
+    fetch = github(
+        [
+            release(VERSION, old),
+            {"tag_name": "v9.9.9", "draft": False, "assets": []},
+            release("recipes-20990101000000-ccccccc", new, draft=True),
+            release(newer, new),
+        ],
+        {VERSION: old, newer: new},
+    )
 
-    assert download_recipes(SOURCE, tmp_path, fetch) == SHA
-    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(files)
-    assert all(f"/{SHA}/" in url for url in fetch.requested[2:])
+    result = download_bundle(SOURCE, fetch)
+
+    assert (result.version, result.commit) == (newer, COMMIT)
+    assert result.recipes == read_recipes()
+    assert fetch.requested == [RELEASES, asset_url(newer)]
 
 
 @pytest.mark.parametrize(
-    ("sha", "listing"),
-    [("not-a-sha", []), (SHA, {"message": "Not Found"}), (SHA, [])],
+    "releases",
+    [
+        {"message": "Not Found"},
+        [],
+        [{"tag_name": "v1.0.0", "draft": False, "assets": []}],
+        [release(assets=[])],
+        [release(assets=[{"name": ASSET_NAME, "digest": None}])],
+        [release(assets=[{"name": ASSET_NAME, "digest": "sha256:short"}])],
+    ],
 )
-def test_rejects_unpinned_or_empty_sources(tmp_path, sha, listing):
+def test_rejects_missing_or_unverifiable_releases(releases):
     with pytest.raises(RecipeSyncError):
-        download_recipes(SOURCE, tmp_path, github({}, listing, sha))
-    assert list(tmp_path.iterdir()) == []
+        download_bundle(SOURCE, github(releases, {VERSION: bundle_bytes()}))
 
 
-@pytest.mark.parametrize(
-    ("repository", "ref"),
-    [("owner", "main"), ("owner/repo/extra", "main"), ("owner/repo", "../main")],
-)
-def test_source_rejects_unsafe_configuration(monkeypatch, repository, ref):
+def test_rejects_an_asset_that_does_not_match_its_digest():
+    data = bundle_bytes()
+    fetch = github([release(VERSION, data)], {VERSION: data + b" "})
+    with pytest.raises(RecipeSyncError, match="digest"):
+        download_bundle(SOURCE, fetch)
+
+
+def test_rejects_a_bundle_published_under_another_tag():
+    data = bundle_bytes(version="recipes-20250101000000-aaaaaaa")
+    with pytest.raises(RecipeError, match="version"):
+        download_bundle(SOURCE, github([release(VERSION, data)], {VERSION: data}))
+
+
+@pytest.mark.parametrize("repository", ["", "owner", "owner/repo/extra", "../repo"])
+def test_source_rejects_unsafe_configuration(monkeypatch, repository):
     monkeypatch.setenv("RECIPE_SYNC_REPOSITORY", repository)
-    monkeypatch.setenv("RECIPE_SYNC_REF", ref)
     with pytest.raises(ValueError):
         SyncSource.from_environment()
 
@@ -90,21 +127,17 @@ def recipe_titles(engine):
         return dict(connection.execute(text("SELECT slug, title FROM recipes")).all())
 
 
-def changed_dough(title: str) -> bytes:
-    original = (RECIPES / "cast-iron-pizza-dough.yaml").read_text(encoding="utf-8")
-    first_title = next(
-        line for line in original.splitlines() if line.startswith("title:")
-    )
-    return original.replace(first_title, f"title: {title}", 1).encode()
+def retitled(title: str) -> list[dict]:
+    return [
+        {**r, "title": title} if r["slug"] == "cast-iron-pizza-dough" else r
+        for r in read_recipes()
+    ]
 
 
 def test_sync_updates_content_and_keep_mode_release_does_not_revert(migrated_db):
     manage.migrate_and_seed(migrated_db)
-    fetch = github(
-        reviewed_files(**{"cast-iron-pizza-dough.yaml": changed_dough("Synced")})
-    )
 
-    assert manage.sync_recipes(migrated_db, SOURCE, fetch)
+    assert manage.sync_recipes(migrated_db, SOURCE, published(retitled("Synced")))
     assert recipe_titles(migrated_db)["cast-iron-pizza-dough"] == "Synced"
 
     manage.migrate_and_seed(migrated_db, update_existing=False)
@@ -113,22 +146,14 @@ def test_sync_updates_content_and_keep_mode_release_does_not_revert(migrated_db)
     assert recipe_titles(migrated_db)["cast-iron-pizza-dough"] != "Synced"
 
 
-def test_invalid_file_aborts_sync_without_writing(migrated_db):
-    from recipes.validate import RecipeError
-
+def test_invalid_bundle_aborts_sync_without_writing(migrated_db):
     manage.migrate_and_seed(migrated_db)
     before = recipe_titles(migrated_db)
-    fetch = github(
-        reviewed_files(
-            **{
-                "cast-iron-pizza-dough.yaml": changed_dough("Partial"),
-                "broken.yaml": b"title: [unterminated\n",
-            }
-        )
-    )
+    recipes = retitled("Partial")
+    recipes[1] = {**recipes[1], "ingredients": []}
 
     with pytest.raises(RecipeError):
-        manage.sync_recipes(migrated_db, SOURCE, fetch)
+        manage.sync_recipes(migrated_db, SOURCE, published(recipes))
     assert recipe_titles(migrated_db) == before
 
 
@@ -137,15 +162,14 @@ def test_sync_skips_while_lifecycle_lock_is_held(migrated_db):
 
     manage.migrate_and_seed(migrated_db)
     before = recipe_titles(migrated_db)
-    fetch = github(
-        reviewed_files(**{"cast-iron-pizza-dough.yaml": changed_dough("Locked")})
-    )
     with migrated_db.connect() as holder:
         holder.execute(
             text("SELECT pg_advisory_lock(:id)"), {"id": manage.MIGRATION_LOCK_ID}
         )
         try:
-            assert not manage.sync_recipes(migrated_db, SOURCE, fetch)
+            assert not manage.sync_recipes(
+                migrated_db, SOURCE, published(retitled("Locked"))
+            )
         finally:
             holder.execute(
                 text("SELECT pg_advisory_unlock(:id)"), {"id": manage.MIGRATION_LOCK_ID}
@@ -160,9 +184,6 @@ def test_sync_skips_when_schema_is_not_this_images_head(migrated_db):
     before = recipe_titles(migrated_db)
     with migrated_db.begin() as connection:
         connection.execute(text("UPDATE alembic_version SET version_num = 'future'"))
-    fetch = github(
-        reviewed_files(**{"cast-iron-pizza-dough.yaml": changed_dough("Old")})
-    )
 
-    assert not manage.sync_recipes(migrated_db, SOURCE, fetch)
+    assert not manage.sync_recipes(migrated_db, SOURCE, published(retitled("Old")))
     assert recipe_titles(migrated_db) == before

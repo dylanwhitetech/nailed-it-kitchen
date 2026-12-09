@@ -1,7 +1,8 @@
 {{- /*
-Publishes recipes merged to the reviewed branch without an app release: each run pins the branch
-to a commit, validates every recipe with this image's schema and upserts them atomically. Runs are
-skipped while a migration holds the lifecycle lock or the schema is not this image's head.
+Publishes reviewed recipes without an app release: each run downloads the newest `recipes-*`
+release bundle, checks its published SHA-256 digest, validates every recipe with this image's
+schema and upserts them atomically. Runs are skipped while a migration holds the lifecycle lock
+or the schema is not this image's head.
 */}}
 {{- if .Values.recipeSync.enabled }}
 {{- $labels := dict "root" . "component" "recipe-sync" }}
@@ -48,8 +49,6 @@ spec:
                 {{- include "naileditkitchen.databaseEnv" . | nindent 16 }}
                 - name: RECIPE_SYNC_REPOSITORY
                   value: {{ required "recipeSync.repository is required" .Values.recipeSync.repository | quote }}
-                - name: RECIPE_SYNC_REF
-                  value: {{ required "recipeSync.ref is required" .Values.recipeSync.ref | quote }}
               securityContext:
                 {{- include "naileditkitchen.containerSecurityContext" . | nindent 16 }}
               resources:

@@ -9,7 +9,7 @@ another push cannot cancel its pending image publication.
 | --- | --- | --- |
 | `Backend` | PRs, `main` | Ruff lint and format check, then pytest against a disposable PostgreSQL 17 service. `TEST_DATABASE_URL` is set, so database tests run instead of being skipped. |
 | `Frontend` | PRs, `main` | `npm ci`, Oxlint (warnings fail), Vitest, then type check and production build. |
-| `Recipes` | PRs, `main` | Validates `recipes/*.yaml` against the plain recipe schema, runs the validator/fixture tests and Ruff. |
+| `Recipes` | PRs, `main` | Validates `recipes/*.yaml` against the plain recipe schema, runs the validator, bundle and fixture tests and Ruff. After CI passes on `main`, the separate [`Recipe bundle`](deployment.md#recipe-sync) workflow publishes changed recipes as a `recipes-*` release. |
 | `Release tooling` | PRs, `main` | pytest and Ruff for `scripts/release`, the [release workflow](releases.md)'s publish/promote logic, using a fake command runner (nothing is published). |
 | `Helm chart applicability` | PRs, `main` | `helm lint` and `helm template` with pinned Helm (including checks that an unreleased chart or a `latest` tag does not render), then a disposable kind cluster with a pinned CloudNativePG operator runs [`deploy/chart/smoke-test.sh`](../deploy/chart/smoke-test.sh): fresh install (including the recipe sync CronJob), upgrade, backup and rollback. |
 | `Agentic structure` | PRs, `main` | Unit-tests and runs `scripts/check_agentic_structure.py`: checks required agent/skill frontmatter, guidance Status and resolvable paths; reports line budgets and skill section patterns as non-blocking recommendations. See [guidance 0022](../guidance/0022-icm-agentic-context-structure.md). |

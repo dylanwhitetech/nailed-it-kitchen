@@ -33,7 +33,7 @@ flowchart LR
   API --> PG[(Postgres via CloudNativePG)]
   API -->|validated submission + GitHub App| PR[PR adds one recipes/*.yaml file]
   PR --> CI[CI validates plain recipe schema] --> MERGE[human merge]
-  MERGE --> SYNC[recipe sync CronJob, every 5 min] --> PG
+  MERGE --> BUNDLE[recipes-* bundle release] --> SYNC[recipe sync CronJob, every 5 min] --> PG
   MERGE --> REL[release-please + GHCR images + Helm chart] --> FLUX[Flux in k3s-infrastructure]
   FLUX --> SEED[ordered Alembic migration + recipe seed Job]
   PG -.nightly pg_dump.-> NFS[(ssd-nfs PVC)]
@@ -72,8 +72,9 @@ submission protections exist ([recipe format](docs/recipe-format.md),
 3. The server validates the recipe, verifies Turnstile, enforces per-client and aggregate rate limits,
    and uses `naileditkitchen-bot` to add one new recipe file in a PR. No intermediate issue or AI step.
 4. CI validates the file as data; a CODEOWNER reviews and merges. Recipe PRs never merge automatically.
-5. Within about five minutes, the chart's recipe sync publishes the merged recipe from `main` to
-   Postgres. Recipes do not need an app release ([recipe sync](docs/deployment.md#recipe-sync)).
+5. CI publishes the merged recipes as a versioned bundle release, and within about five minutes the
+   chart's recipe sync verifies and applies it to Postgres. Recipes do not need an app release
+   ([recipe sync](docs/deployment.md#recipe-sync)).
 
 ```text
 Recipe title

@@ -64,7 +64,7 @@ What did we choose?
 | [0020-hookless-chart-lifecycle-and-backups.md](0020-hookless-chart-lifecycle-and-backups.md) | Hookless migration/seed ordering, CNPG credentials, verified pg_dump backups, kind chart CI; recipe publishing superseded by 0023 | `deploy/chart/**`, `backend/app/manage.py`, `docs/deployment.md` |
 | [0021-default-on-submission-switch.md](0021-default-on-submission-switch.md) | API and local submission switch defaults on; protections remain fail-closed | `backend/app/submissions.py`, `compose.yaml`, `docs/submissions.md` |
 | [0022-icm-agentic-context-structure.md](0022-icm-agentic-context-structure.md) | ICM router `AGENTS.md`, thin role agents, contract skills, CI structure check | `AGENTS.md`, `.github/**`, `guidance/**`, `scripts/check_agentic_structure.py` |
-| [0023-recipe-sync-without-release.md](0023-recipe-sync-without-release.md) | Reviewed recipes sync from `main` by CronJob without a release; release seed keeps existing content | `deploy/chart/**`, `backend/app/manage.py`, `backend/app/recipe_sync.py`, `docs/deployment.md` |
+| [0023-recipe-sync-without-release.md](0023-recipe-sync-without-release.md) | Reviewed recipes publish as versioned `recipes-*` bundle releases that a CronJob verifies and syncs without an app release; release seed keeps existing content | `deploy/chart/**`, `backend/app/manage.py`, `backend/app/recipe_sync.py`, `recipes/bundle.py`, `.github/workflows/recipes.yml`, `docs/deployment.md` |
 
 ### Superseded
 

@@ -5,9 +5,11 @@ publishes the Helm chart for each release, and a promotion pull request in
 `dylanwhitetech/k3s-infrastructure` changes what runs. Automation never merges a pull request,
 never pushes a hand-made tag, and never changes the cluster directly.
 
-Recipe-only changes do not need a release: once merged to `main`, the chart's
-[recipe sync](deployment.md#recipe-sync) publishes them within minutes. Release when the API, web
-app, schema or chart changes, including a recipe field that needs a new schema.
+Recipe-only changes do not need a release: once merged to `main`, the `Recipe bundle` workflow
+publishes them as a `recipes-<UTC timestamp>-<short commit>` GitHub Release (never marked Latest,
+separate from `vX.Y.Z`), and the chart's [recipe sync](deployment.md#recipe-sync) applies that
+bundle within minutes. Release when the API, web app, schema or chart changes, including a recipe
+field that needs a new schema.
 
 ```mermaid
 flowchart LR
@@ -27,6 +29,7 @@ flowchart LR
 | `release-please-config.json` | release-please settings: one `simple` package, tags `vX.Y.Z`, first version `0.1.0`, updates the chart version marker. |
 | `.release-please-manifest.json` | The released version; release-please updates it in each release PR. Never edit by hand. |
 | `.github/workflows/release.yml` | Trusted `Release` workflow: release PR/tag, chart publication, promotion PR. |
+| `.github/workflows/recipes.yml` | Trusted `Recipe bundle` workflow: publishes changed reviewed recipes as a `recipes-*` bundle release. |
 | `scripts/release/release_tool.py` | Publish and promote logic used by the workflow; tested by the `Release tooling` CI job. |
 | `deploy/chart/naileditkitchen/Chart.yaml` | `version: X.Y.Z # x-release-please-version` is owned by release-please. |
 

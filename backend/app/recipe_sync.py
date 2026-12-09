@@ -1,61 +1,66 @@
-"""Download reviewed recipe files from one commit of a public GitHub repository.
+"""Download the newest published recipe bundle from a public GitHub repository.
 
-The sync pins the configured branch to a commit SHA, lists ``recipes/`` at that commit and
-downloads only top-level ``*.yaml`` files, so every file comes from the same reviewed snapshot.
-Downloads are bounded in count and size; validation and the database write happen afterwards
-in :func:`backend.app.seed.seed_recipes`.
+The trusted ``Recipes`` workflow publishes each reviewed state of ``recipes/`` on ``main`` as a
+GitHub Release tagged ``recipes-<UTC yyyymmddHHMMSS>-<short commit>`` with one
+``recipes-bundle.json`` asset. The sync lists releases once, picks the highest such tag,
+downloads its asset, checks the SHA-256 digest GitHub reports for it and verifies the bundle
+with :func:`recipes.bundle.load_bundle`. The database write happens afterwards in
+:func:`backend.app.seed.upsert_recipes`.
 """
 
+import hashlib
 import json
 import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
-from urllib.parse import quote
+from typing import Any
 from urllib.request import Request, urlopen
 
-from recipes.validate import MAX_YAML_BYTES
+from recipes.bundle import ASSET_NAME, MAX_BUNDLE_BYTES, TAG_PATTERN, load_bundle
 
 API_URL = "https://api.github.com"
-RAW_URL = "https://raw.githubusercontent.com"
-MAX_FILES = 500
+DOWNLOAD_URL = "https://github.com"
+MAX_LISTING_BYTES = 4 * 1024 * 1024
 TIMEOUT_SECONDS = 15
 USER_AGENT = "naileditkitchen-recipe-sync"
 
 _REPOSITORY = re.compile(r"^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$")
-_REF = re.compile(r"^[A-Za-z0-9._/-]{1,200}$")
-_SHA = re.compile(r"^[0-9a-f]{40}$")
-_RECIPE_NAME = re.compile(r"^[a-z0-9][a-z0-9-]*\.yaml$")
+_DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
 
 Fetch = Callable[[str, str, int], bytes]
 
 
 class RecipeSyncError(RuntimeError):
-    """The reviewed recipes could not be downloaded safely; nothing was written."""
+    """No verified recipe bundle could be downloaded; nothing was written."""
 
 
 @dataclass(frozen=True)
 class SyncSource:
-    """A public repository and branch (or tag) whose ``recipes/`` directory is synchronized."""
+    """A public repository whose ``recipes-*`` releases are synchronized."""
 
     repository: str
-    ref: str
 
     @classmethod
     def from_environment(cls) -> "SyncSource":
-        """Read ``RECIPE_SYNC_REPOSITORY`` and ``RECIPE_SYNC_REF`` (default ``main``).
+        """Read ``RECIPE_SYNC_REPOSITORY``.
 
         Raises:
-            ValueError: A value is missing or not a plain repository or ref name.
+            ValueError: The value is missing or not ``owner/name``.
         """
         repository = os.environ.get("RECIPE_SYNC_REPOSITORY", "")
-        ref = os.environ.get("RECIPE_SYNC_REF", "main")
         if not _REPOSITORY.fullmatch(repository):
             raise ValueError("RECIPE_SYNC_REPOSITORY must be owner/name")
-        if not _REF.fullmatch(ref) or ".." in ref or ref.startswith("/"):
-            raise ValueError("RECIPE_SYNC_REF must be a branch or tag name")
-        return cls(repository, ref)
+        return cls(repository)
+
+
+@dataclass(frozen=True)
+class PublishedBundle:
+    """A verified bundle: its release tag, source commit and recipes."""
+
+    version: str
+    commit: str
+    recipes: list[dict[str, Any]]
 
 
 def http_fetch(url: str, accept: str, limit: int) -> bytes:
@@ -68,53 +73,60 @@ def http_fetch(url: str, accept: str, limit: int) -> bytes:
     return body
 
 
-def download_recipes(
-    source: SyncSource, destination: Path, fetch: Fetch = http_fetch
-) -> str:
-    """Write the ref's reviewed recipe files into ``destination`` and return the commit SHA.
+def _newest_release(releases: Any) -> dict[str, Any]:
+    if not isinstance(releases, list):
+        raise RecipeSyncError("releases: listing is not a list")
+    candidates = [
+        release
+        for release in releases
+        if isinstance(release, dict)
+        and release.get("draft") is False
+        and isinstance(release.get("tag_name"), str)
+        and TAG_PATTERN.fullmatch(release["tag_name"])
+    ]
+    if not candidates:
+        raise RecipeSyncError("releases: no published recipe bundle")
+    return max(candidates, key=lambda release: release["tag_name"])
+
+
+def download_bundle(source: SyncSource, fetch: Fetch = http_fetch) -> PublishedBundle:
+    """Return the newest published bundle after verifying its digest and contents.
 
     Raises:
-        RecipeSyncError: The commit, listing or a file is missing, malformed or too large.
-        OSError: A network or file error occurred.
+        RecipeSyncError: No bundle is published, or its asset is missing or altered.
+        RecipeError: The bundle is malformed or holds an invalid recipe.
+        OSError: A network error occurred.
     """
     repository = source.repository
-    sha = (
-        fetch(
-            f"{API_URL}/repos/{repository}/commits/{quote(source.ref, safe='')}",
-            "application/vnd.github.sha",
-            64,
+    try:
+        releases = json.loads(
+            fetch(
+                f"{API_URL}/repos/{repository}/releases?per_page=100",
+                "application/vnd.github+json",
+                MAX_LISTING_BYTES,
+            )
         )
-        .decode("ascii", errors="replace")
-        .strip()
-    )
-    if not _SHA.fullmatch(sha):
-        raise RecipeSyncError(f"{source.ref}: did not resolve to a commit SHA")
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RecipeSyncError(f"releases: not valid JSON ({exc})") from None
+    release = _newest_release(releases)
+    version = release["tag_name"]
+    assets = [
+        asset
+        for asset in release.get("assets") or []
+        if isinstance(asset, dict) and asset.get("name") == ASSET_NAME
+    ]
+    if len(assets) != 1:
+        raise RecipeSyncError(f"{version}: expected one {ASSET_NAME} asset")
+    digest = assets[0].get("digest")
+    if not isinstance(digest, str) or not _DIGEST.fullmatch(digest):
+        raise RecipeSyncError(f"{version}: asset has no SHA-256 digest")
 
-    listing = json.loads(
-        fetch(
-            f"{API_URL}/repos/{repository}/contents/recipes?ref={sha}",
-            "application/vnd.github+json",
-            1024 * 1024,
-        )
+    data = fetch(
+        f"{DOWNLOAD_URL}/{repository}/releases/download/{version}/{ASSET_NAME}",
+        "application/octet-stream",
+        MAX_BUNDLE_BYTES,
     )
-    if not isinstance(listing, list):
-        raise RecipeSyncError("recipes/: listing is not a directory")
-    names = sorted(
-        entry["name"]
-        for entry in listing
-        if isinstance(entry, dict)
-        and entry.get("type") == "file"
-        and isinstance(entry.get("name"), str)
-        and _RECIPE_NAME.fullmatch(entry["name"])
-    )
-    if not names:
-        raise RecipeSyncError(f"recipes/ at {sha}: no recipe files found")
-    if len(names) > MAX_FILES:
-        raise RecipeSyncError(f"recipes/ at {sha}: more than {MAX_FILES} recipe files")
-
-    for name in names:
-        content = fetch(
-            f"{RAW_URL}/{repository}/{sha}/recipes/{name}", "text/plain", MAX_YAML_BYTES
-        )
-        (destination / name).write_bytes(content)
-    return sha
+    if f"sha256:{hashlib.sha256(data).hexdigest()}" != digest:
+        raise RecipeSyncError(f"{version}: asset does not match its published digest")
+    commit, recipes = load_bundle(data, version=version)
+    return PublishedBundle(version, commit, recipes)
