@@ -1,8 +1,7 @@
 # 0016: Idempotent recipe PR publisher contract
 
 ## Status
-Accepted; the PR title is superseded by [0024](0024-conventional-pr-titles.md)
-(`chore(recipes): add <slug>`).
+Accepted
 
 ## Context
 [0011](0011-direct-beta-recipe-prs.md) requires one new recipe file per submission,

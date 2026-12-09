@@ -57,7 +57,7 @@ What did we choose?
 | [0013-simple-beta-frontend.md](0013-simple-beta-frontend.md) | Simple CSS and easily restyled components; NIK branding | `frontend/**`, `docs/frontend.md` |
 | [0014-beta-dependency-and-security-checks.md](0014-beta-dependency-and-security-checks.md) | Dependabot, dependency review, pinned least-privilege workflows, CodeQL default setup | `.github/dependabot.yml`, `.github/workflows/**`, `docs/repo-settings.md` |
 | [0015-submission-protection.md](0015-submission-protection.md) | Submission protections; switch default superseded by 0021 | `backend/app/submissions.py`, `frontend/**`, `docs/submissions.md` |
-| [0016-idempotent-recipe-pr-publisher.md](0016-idempotent-recipe-pr-publisher.md) | Per-slug atomic content reservation, no overwrites, scoped tokens and the PR body interface; PR title superseded by 0024 | `backend/app/github_publisher.py`, `docs/github-app.md` |
+| [0016-idempotent-recipe-pr-publisher.md](0016-idempotent-recipe-pr-publisher.md) | Per-slug atomic content reservation, no overwrites, scoped tokens and the PR body interface | `backend/app/github_publisher.py`, `docs/github-app.md` |
 | [0017-early-ci-and-sha-tagged-images.md](0017-early-ci-and-sha-tagged-images.md) | PR CI before the chart; SHA-tagged multi-arch GHCR images; least-privilege workflows | `.github/workflows/**`, `docs/ci.md`, `.github/rulesets/**` |
 | [0018-release-please-and-trusted-promotion.md](0018-release-please-and-trusted-promotion.md) | release-please versions; trusted chart publication reusing SHA images; never-merged promotion PRs; token ownership | `release-please-config.json`, `.github/workflows/release.yml`, `scripts/release/**`, `docs/releases.md` |
 | [0019-recipe-pr-template-and-paste-contract.md](0019-recipe-pr-template-and-paste-contract.md) | Marker-based recipe PR template, fenced recipe text, shared paste golden cases, 409 conflicts | `.github/PULL_REQUEST_TEMPLATE/recipe.md`, `backend/app/recipe_pr.py`, `frontend/src/submission/**`, `recipes/tests/paste_cases.json` |
@@ -65,7 +65,7 @@ What did we choose?
 | [0021-default-on-submission-switch.md](0021-default-on-submission-switch.md) | API and local submission switch defaults on; protections remain fail-closed | `backend/app/submissions.py`, `compose.yaml`, `docs/submissions.md` |
 | [0022-icm-agentic-context-structure.md](0022-icm-agentic-context-structure.md) | ICM router `AGENTS.md`, thin role agents, contract skills, CI structure check | `AGENTS.md`, `.github/**`, `guidance/**`, `scripts/check_agentic_structure.py` |
 | [0023-recipe-sync-without-release.md](0023-recipe-sync-without-release.md) | Reviewed recipes publish as versioned `recipes-*` bundle releases that a CronJob verifies and syncs without an app release; release seed keeps existing content | `deploy/chart/**`, `backend/app/manage.py`, `backend/app/recipe_sync.py`, `recipes/bundle.py`, `.github/workflows/recipes.yml`, `docs/deployment.md` |
-| [0024-conventional-pr-titles.md](0024-conventional-pr-titles.md) | Conventional Commit PR titles become the squash commits release-please reads; CI title check; non-releasing recipe PR titles | `.github/skills/gh-pr-drafter/**`, `.github/workflows/pr-title.yml`, `scripts/check_pr_title.py`, `backend/app/github_publisher.py`, `docs/releases.md` |
+| [0024-free-form-pr-titles.md](0024-free-form-pr-titles.md) | Free-form PR titles; a `feat:`/`fix:` squash title cuts a release, then release-please opens the release-only PR | `.github/skills/gh-pr-drafter/**`, `docs/releases.md`, `README.md`, `CONTRIBUTING.md` |
 
 ### Superseded
 

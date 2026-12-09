@@ -35,15 +35,16 @@ flowchart LR
 
 ## Versions
 
-- release-please reads Conventional Commits on `main`. PR titles are Conventional Commit
-  headers and become the squash commit, so mergers keep the default squash title; the
-  [`PR title`](../.github/workflows/pr-title.yml) workflow checks every title. `fix:` bumps the
-  patch version. While the version is `0.x`, `feat:` and breaking changes bump the minor version.
-  `perf:` and `revert:` also release; other types (`chore`, `ci`, `docs`, ...) do not.
+- PR titles are free-form and become the squash commit on `main`. release-please reads only
+  Conventional ones: a merge cuts a release when its title starts with `fix:` (patch) or `feat:`
+  (minor while the version is `0.x`; breaking `!` too). To ship, title the PR that should release
+  that way, or edit the squash title when merging
+  ([guidance 0024](../guidance/0024-free-form-pr-titles.md)). Other merges ship in the next
+  release but are not listed in the changelog.
 - The first release is `0.1.0`. The repository version, the Git tag `vX.Y.Z`, the GitHub Release
   and the chart version are always the same number.
-- The release PR is titled `chore(main): release X.Y.Z` and updates `CHANGELOG.md`, `version.txt`,
-  the manifest and the chart version. Keep that title as the squash message.
+- release-please then opens the release-only PR `chore(main): release X.Y.Z`, which updates
+  `CHANGELOG.md`, `version.txt`, the manifest and the chart version. Merge it with that title.
 - CI publishes full-commit-SHA image tags. The release workflow copies each verified multi-arch
   image index to a matching `X.Y.Z` tag without rebuilding or replacing a conflicting version
   tag. There is no `latest` tag. The chart pins the same indexes by digest.

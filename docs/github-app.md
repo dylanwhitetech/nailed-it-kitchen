@@ -87,8 +87,7 @@ and the human review remain the enforcement for anything outside the publisher.
 ### Behavior
 
 - The branch is `recipe/<slug>` and the
-  file is `recipes/<slug>.yaml`; the PR title is `chore(recipes): add <slug>`, a Conventional
-  Commit that does not cut an app release (recipes publish through bundle releases). Public input
+  file is `recipes/<slug>.yaml`; the PR title is `Add recipe: <slug>`. Public input
   cannot choose the repository, base, branch, path or title.
 - A slug already on the base branch is rejected. All submissions for a slug share
   one branch; GitHub's atomic create-only file write reserves it for the first

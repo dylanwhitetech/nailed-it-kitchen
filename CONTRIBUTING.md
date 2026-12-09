@@ -17,10 +17,10 @@ configuration or workflow changes. Submissions require configured publishing and
 4. Open a pull request using the repository template and link the issue with `Closes #N`.
    A human CODEOWNER reviews and merges it; agents never merge.
 
-Commits and PR titles use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/),
-for example `chore: document contributor workflow`. The PR title becomes the squash commit
-release-please reads, so keep the default squash title when merging; the `PR title` workflow
-checks it.
+Commits use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/),
+for example `chore: document contributor workflow`. PR titles are free-form. A merge
+cuts a release only when its title starts with `feat:` or `fix:`; see
+[releases](docs/releases.md#versions).
 
 Never commit credentials, private keys, tokens, or real `.env` values. Use the
 documented local placeholders and test values instead.

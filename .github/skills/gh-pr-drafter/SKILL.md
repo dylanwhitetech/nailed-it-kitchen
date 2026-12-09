@@ -18,16 +18,14 @@ covers code, configuration, or workflows.
   GitHub issue number (not `S12`); lowercase kebab-case without spaces, underscores, or
   empty/consecutive hyphens. Use the current session branch; never rename an app-managed session
   branch.
-- **Commits and PR title:** [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
+- **Commits:** [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
   `type(scope)!: imperative summary`, types `feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert`;
   mark breaking changes with `!` or a `BREAKING CHANGE:` footer. Commit types are independent of
   branch types (`ci:` commits on a `cicd/...` branch). Copilot-authored commits end with
   `Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>`.
-- **Releases:** the PR title becomes the squash commit that release-please reads, so choose its
-  type by release intent: `feat`, `fix`, `perf`, `revert` or `!` cut a release; other types do
-  not ([guidance 0024](../../../guidance/0024-conventional-pr-titles.md)). The `PR title` workflow
-  runs `python3 scripts/check_pr_title.py "<title>"`; run it before opening the PR. Mergers keep the
-  default squash title.
+- **PR title:** free-form and descriptive; it becomes the squash commit. Start it with `feat:` or
+  `fix:` only when merging should cut a release
+  ([guidance 0024](../../../guidance/0024-free-form-pr-titles.md)).
 
 ## Inputs
 
@@ -52,7 +50,7 @@ covers code, configuration, or workflows.
 
    ```sh
    git push -u origin HEAD
-   gh pr create --base main --title "feat: add feature x" --body-file pr.md [--draft]
+   gh pr create --base main --title "Add feature x" --body-file pr.md [--draft]
    ```
 
 5. Verify the PR head is your commit: compare full SHAs (`git rev-parse HEAD` vs
@@ -81,7 +79,7 @@ code review runs automatically when the PR opens or is marked ready.
 
 ## Check
 
-The branch matches the conventions, `scripts/check_pr_title.py` passes for the PR title, the body keeps every template heading with
+The branch matches the conventions, the body keeps every template heading with
 `Closes #N`, every checked validation box has a recorded command and result, and the live PR head
 SHA equals the local `HEAD`.
 

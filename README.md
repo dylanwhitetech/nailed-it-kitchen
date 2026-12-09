@@ -184,10 +184,9 @@ reusable TypeScript/React APIs, intentional FastAPI/Helm documentation) live in 
 `.github/instructions/` files. Git conventions live in the `gh-pr-drafter` skill.
 Branch names use `<type>/<issue-number>-<short-hyphenated-description>`
 (e.g. `feat/1234-add-feature-x`), with only `feat`, `fix`, `cicd`, or `chore`.
-Commit messages and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
-(e.g. `feat: add feature x`); the PR title becomes the squash commit that drives releases
-([guidance 0024](guidance/0024-conventional-pr-titles.md)), and the `PR title` workflow checks it.
-Existing session-managed branches are not renamed.
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+Existing session-managed branches are not renamed. PR titles are free-form; a merge cuts a
+release only when its title starts with `feat:` or `fix:` ([releases](docs/releases.md#versions)).
 
 ### Selecting the main agent
 
