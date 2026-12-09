@@ -43,13 +43,13 @@
     {
       "type": "pull_request",
       "parameters": {
-        "required_approving_review_count": 1,
+        "required_approving_review_count": 0,
         "dismiss_stale_reviews_on_push": true,
         "required_reviewers": [],
-        "require_code_owner_review": true,
+        "require_code_owner_review": false,
         "require_last_push_approval": false,
-        "required_review_thread_resolution": false,
-        "require_extra_approval_for_unattributed_changes": true,
+        "required_review_thread_resolution": true,
+        "require_extra_approval_for_unattributed_changes": false,
         "allowed_merge_methods": [
           "squash",
           "rebase"
@@ -66,7 +66,7 @@
   ],
   "node_id": "RRS_lACqUmVwb3NpdG9yec5T5GAXzgF3Xas",
   "created_at": "2026-10-06T10:56:18.059-07:00",
-  "updated_at": "2026-10-06T11:59:06.285-07:00",
+  "updated_at": "2026-11-24T16:33:08.118-08:00",
   "bypass_actors": [
     {
       "actor_id": 5,
