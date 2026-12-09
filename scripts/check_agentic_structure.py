@@ -28,6 +28,7 @@ from pathlib import Path
 
 AGENTS_MAX_LINES = 80
 AGENT_BODY_MAX_LINES = 40
+SKILL_MAX_WORDS = 250
 SKILL_SECTIONS = ("Inputs", "Steps", "Output", "Check")
 
 FENCE = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[^\n]*$", re.MULTILINE | re.DOTALL)
@@ -173,6 +174,12 @@ def recommendations(root: Path) -> list[str]:
 
     for skill in sorted((github / "skills").glob("*/SKILL.md")):
         _, body = split_frontmatter(skill.read_text(encoding="utf-8"))
+        words = len(body.split())
+        if words > SKILL_MAX_WORDS:
+            notices.append(
+                f"{skill.relative_to(root).as_posix()}: body is {words} words "
+                f"(recommended max {SKILL_MAX_WORDS}); move detail to a script or reference file"
+            )
         for section in SKILL_SECTIONS:
             if not re.search(rf"^##\s+{section}\s*$", body, re.MULTILINE):
                 notices.append(
