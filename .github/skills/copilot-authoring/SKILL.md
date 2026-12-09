@@ -10,16 +10,42 @@ Keep agentic resources small, accurate, and grounded in official docs. Check
 the sources you used in the PR description.
 
 Source: original to this baseline; rules are summarized from the official
-GitHub and Anthropic docs listed under References.
+GitHub and Anthropic docs listed under References, and the structure follows
+Interpretable Context Methodology (ICM) and
+[icm-architect](https://github.com/RinDig/icm-architect/blob/main/SKILL.md) (MIT).
 
-## Before you add anything
+## Inputs
 
-1. Create a new skill only when a field note or observed failure
-   shows the need. Prefer editing an existing agent or skill.
-2. Check `github/awesome-copilot` for a close upstream pattern first and reuse
-   it (reference-first rule in `AGENTS.md`).
+- The motivating field note, observed failure, user request, or shared resource.
+- The files to change and the official docs in [references.md](references.md).
+
+## Where does this go
+
+One home per fact; link to it instead of copying it.
+
+| Content | Home |
+| --- | --- |
+| Task routing and hard, non-discoverable rules | `AGENTS.md` (stay under 80 lines; route, never hold procedures) |
+| An agent's role, boundaries, and which skills it uses | `.github/agents/<name>.agent.md` (body under 40 lines) |
+| Rules for a set of paths (code style, review rules) | `.github/instructions/<name>.instructions.md` |
+| Procedures: inputs, steps, output, check | `.github/skills/<name>/SKILL.md` |
+| Why a lasting decision was made | `guidance/NNNN-<slug>.md` |
+| Anything a ruleset, CODEOWNERS, or CI already enforces | The enforcing file; elsewhere one line naming it |
+
+[`scripts/check_agentic_structure.py`](../../../scripts/check_agentic_structure.py)
+enforces the size limits, skill contract sections, guidance Status, and path
+resolution in CI.
+
+## Steps
+
+1. Create a new agent or skill only when a field note or observed failure
+   shows the need, and record that reason in the PR or a guidance record.
+   Prefer editing an existing agent or skill.
+2. Check `github/awesome-copilot` for a close upstream pattern first and reuse it.
 3. Verify every format claim against the official docs in `references.md`. Do
    not invent frontmatter fields.
+4. Place each change using the table above and the rules below.
+5. Run `python scripts/check_agentic_structure.py`.
 
 ## Locations
 
@@ -84,9 +110,10 @@ A root `agents/` folder is not a repository agent location.
 
 ## AGENTS.md and custom instructions
 
-- `AGENTS.md` holds rules an agent cannot work out from code, README, or
-  Copilot Memory: safety constraints, approvals, non-obvious conventions.
-- Do not add repository overviews or directory tours.
+- `AGENTS.md` routes tasks to agents, skills, and guidance, and holds only
+  rules an agent cannot work out from code, README, or Copilot Memory: safety
+  constraints, approvals, non-obvious conventions.
+- Do not add procedures, repository overviews, or directory tours.
 - `.github/copilot-instructions.md` stays a thin pointer to `AGENTS.md`.
 - Path-specific `*.instructions.md` files need `applyTo` frontmatter with
   one or more comma-separated globs. On GitHub.com they apply only to Copilot
@@ -118,6 +145,17 @@ A root `agents/` folder is not a repository agent location.
   roster and search the repo for stale references.
 - Never include secrets or real credentials; use placeholders such as
   `ask admin`.
+
+## Output
+
+Small, itemized changes to agentic files, each placed in its single home and
+attributed, with motivating sources cited in the PR.
+
+## Check
+
+`python scripts/check_agentic_structure.py` prints `agentic structure: pass`;
+no fact is duplicated across files; renamed or removed agents and skills have
+no stale references.
 
 ## Resource catalogue
 

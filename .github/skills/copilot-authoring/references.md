@@ -14,6 +14,9 @@ duplicate existing entries.
   task success and increased inference cost by over 20% on average. Repository
   overviews were not helpful, and agents followed explicit instructions. Keep
   `AGENTS.md` to non-discoverable rules.
+- [Interpretable Context Methodology (ICM), arXiv 2603.16021](https://arxiv.org/html/2603.16021v2)
+  — Small routing entry file, one home per fact, load only what a task needs,
+  every step ends at a check. Basis for guidance 0022.
 
 ## Skill authoring
 
@@ -69,6 +72,10 @@ duplicate existing entries.
   availability.
 
 ## Prior art
+
+- [RinDig/icm-architect `SKILL.md`](https://github.com/RinDig/icm-architect/blob/main/SKILL.md)
+  — MIT reference skill applying ICM; source of the router size limit and
+  contract-skill shape used here.
 
 - [github/awesome-copilot](https://github.com/github/awesome-copilot)
   ([agents](https://awesome-copilot.github.com/agents/),

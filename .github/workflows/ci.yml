@@ -129,6 +129,17 @@ jobs:
           echo "::notice::Helm validation not applicable: deploy/chart does not exist. No chart was linted or installed."
           echo "Helm validation: **not applicable** (deploy/chart does not exist). No chart was linted or installed." >> "$GITHUB_STEP_SUMMARY"
 
+  agentic-structure:
+    name: Agentic structure
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check AGENTS.md, agents, skills, instructions and guidance
+        run: python3 scripts/check_agentic_structure.py
+
   image-build:
     name: Image build (${{ matrix.component }})
     if: github.event_name == 'pull_request'
