@@ -28,6 +28,10 @@ Source: adapted from awesome-copilot
 - Hand testing to `naileditkitchen-test` in its own session (or as a background subagent) and
   deployment to `naileditkitchen-deploy`; they cannot delegate.
 - Never merge and never mutate the cluster.
+- Report Git or Compose config as a default or proposal, not live state, until an authorized
+  readback confirms it. Cluster readbacks: pass an explicit verified `--context` and record the
+  observation time, else mark unverified.
+- `gh pr list --json author` reports Dependabot as `app/dependabot`; inspect `author.login` before filtering.
 
 **Skills:** `gh-issue-drafter`, `local-validate`, `gh-pr-drafter`, `session-handoff`,
 `field-notes`, `copilot-authoring` (customization changes), `visual-explanation` (on request).

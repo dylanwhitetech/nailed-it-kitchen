@@ -40,7 +40,12 @@ template and server-generated names and never covers code, configuration, or wor
 2. Commit in logical groups using the commit conventions.
 3. Fill every template section, keeping its exact headings: outcome first (Minto), `Closes #N`,
    the validation checklist with each exact command and result, deploy impact, and the AI
-   customization checklist with sources. Check only boxes for checks actually run.
+   customization checklist with sources. Check only boxes for checks actually run. Use exactly one
+   closing reference (`Closes #N`), no extra `Fixes:`/`Resolves:` lines for the same issue; name the
+   guidance record when the Guidance box is checked; list each validation command verbatim with its
+   result and define any custom argument variables or temporary config needed to reproduce it.
+   Before submitting, compare the body's headings and checklist items to the template (normalize
+   CRLF to LF first).
 4. Push and open the PR (draft if incomplete):
 
    ```sh
@@ -53,6 +58,19 @@ template and server-generated names and never covers code, configuration, or wor
    SHAs with the `git merge-tree --write-tree` result and re-read the live head if they differ.
 6. To verify review threads, query GraphQL `id`, `isResolved`, `comments{nodes{databaseId body}}`
    (`inReplyTo` does not exist).
+7. To edit an existing PR body, re-read the live body and the repo template first (especially after
+   context compaction; never reconstruct from memory). Edit with `gh pr edit N --body-file <file>`
+   right after the read; the edit is not atomic, so if the body changed since you read it, re-read
+   and reconcile instead of overwriting. Afterwards read back the live body and verify newlines and
+   content. In
+   PowerShell never cast `gh ... --jq .body` output (a line array) to a string, which flattens the
+   body to one line; read the JSON object's `.body` instead, e.g.
+   `(gh api repos/<repo>/pulls/N | ConvertFrom-Json).body`.
+8. If removing a requested reviewer via REST `DELETE .../requested_reviewers` returns HTTP 422
+   ("Could not resolve to User node with the global id of 'BOT_...'"), a pending Bot review
+   request on the PR is the likely cause even if the request names only a human. Confirm with
+   GraphQL `reviewRequests`, do not replace the full reviewer set, and retry the incremental
+   removal only after the Bot request clears.
 
 ## Output
 
