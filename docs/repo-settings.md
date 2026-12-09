@@ -1,7 +1,7 @@
 # Repository settings
 
-This records owner-managed GitHub settings not defined in repository files. Live state last
-verified 2026-12-08; recheck GitHub before relying on it.
+This records owner-managed GitHub settings and how they interact with committed security checks.
+Live settings last verified 2026-12-08; recheck GitHub before relying on them.
 
 ## Verified
 
@@ -17,15 +17,19 @@ verified 2026-12-08; recheck GitHub before relying on it.
 
 ## Required CI checks
 
-The `main` ruleset has no named CI checks yet. After the [CI checks](ci.md) have run, the owner
-decides which to require, updates the live ruleset, and keeps `.github/rulesets/main.json` in sync.
+The `main` ruleset currently requires no named CI checks. The [CI checks](ci.md) report results on
+pull requests; the active ruleset is the source of truth for which checks are required.
 
-## Owner follow-up
+## Automated dependency checks
 
-- Confirm Python and JavaScript/TypeScript are included in CodeQL's default setup.
-- Verify Copilot cloud-agent access in repository settings.
-- Decide how to handle unavailable Copilot content exclusions; see [#57](https://github.com/dylanwhitetech/nailed-it-kitchen/issues/57).
-- Decide whether to require the dependency-review check.
+- [Dependabot](../.github/dependabot.yml) checks pip, npm, GitHub Actions, Docker and Docker Compose
+  weekly. Minor and patch updates are grouped per ecosystem; major updates get separate PRs.
+  Version updates are separate from Dependabot security updates, which the November 25 readback
+  reported as disabled.
+- [Dependency review](../.github/workflows/dependency-review.yml) fails PRs to `main` that introduce
+  high or critical vulnerabilities in runtime, development or unknown dependency scopes.
+- Container image vulnerability scanning is not adopted for beta, consistent with
+  [guidance 0014](../guidance/0014-beta-dependency-and-security-checks.md).
 
 To renew the interaction limit, reapply it in GitHub and close its reminder on the same UTC date.
 The workflow uses that closure date to schedule the next reminder; it does not read the live
