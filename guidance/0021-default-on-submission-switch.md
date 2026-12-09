@@ -1,7 +1,7 @@
 # 0021: Default-on submission switch
 
 ## Status
-Accepted
+Accepted; its chart-default consequence is superseded by [0025](0025-verified-app-permissions-and-chart-switch-on.md).
 
 ## Context
 The recipe submission feature is intended to be available when its dependencies are ready.

@@ -1,20 +1,23 @@
 # GitHub App
 
-The beta API is intended to use `naileditkitchen-bot` to create a branch adding one
-validated recipe file and open a PR for human review, without a personal token.
-The permissions below are historical verified setup, **not** proof that recipe PR
-publishing is authorized or implemented.
+The beta API uses `naileditkitchen-bot` to create a branch adding one validated
+recipe file and open a PR for human review, without a personal token. The
+publisher has been verified against the real App (see [Real verification](#real-verification)).
 
 ## Verified public app details
 
-On 2026-11-24, GitHub's public app API returned:
+On 2026-12-09, GitHub's public app API returned:
 
 | Property | Value |
 | --- | --- |
 | App | [`naileditkitchen-bot`](https://github.com/apps/naileditkitchen-bot), owned by `dylanwhitetech` |
 | App ID | `5911275` |
-| Repository permissions | Issues: read and write; Metadata: read |
+| Repository permissions | Contents: read and write; Pull requests: read and write; Issues: read and write; Metadata: read |
 | Subscribed events | None |
+
+The publisher uses only Contents and Pull requests write. Issues write is left over
+from the former issue-based workflow; the owner accepts it for now because they are
+the only user. Remove it once nothing else needs it (see [Beta permission gate](#beta-permission-gate)).
 
 An empty event list does **not** establish that the webhook is disabled.
 
@@ -48,10 +51,10 @@ requests read/write permissions and an accepted installation update. Keep access
 restricted to this repository; do not grant workflow-modification or administrative
 permissions. Remove capabilities no longer needed only after checking their consumers.
 
-The owner must verify the implemented publisher using a benign recipe-only PR under
-the actual repository restrictions, then record the verified capabilities here.
-Until that happens, the issues-only setup remains the last verified state and
-production submissions must stay disabled.
+Status: met. The owner approved Contents and Pull requests write, and the publisher
+opened a benign recipe-only verification PR with the real App (see
+[Real verification](#real-verification)). Issues write remains granted by owner
+choice; removing it is optional cleanup, not a launch gate.
 
 The server must generate safe branch/path names, add only one new validated recipe
 file, avoid overwrites, recover retries without duplicate PRs and never merge.
@@ -59,9 +62,8 @@ Credentials continue to use the existing secret-management process.
 
 ## Recipe PR publisher
 
-`backend/app/github_publisher.py` implements the publisher. It has been tested only
-against a mocked GitHub API; it has **not** been run with the real App, so the
-permissions below are its requirement, not a verified capability.
+`backend/app/github_publisher.py` implements the publisher. Unit tests use a mocked
+GitHub API; the permissions below were also verified with the real App.
 
 ### Permission contract
 
@@ -69,8 +71,8 @@ Each installation token is requested for only the configured repository with onl
 `contents: write` and `pull_requests: write` (`metadata: read` is implicit). If
 the installation lacks either permission, GitHub refuses the token and the
 publisher fails with a permission error before any repository write; a token that
-comes back with fewer permissions or other repositories is also refused. The
-issues-only setup above therefore cannot publish.
+comes back with fewer permissions or other repositories is also refused. It never
+requests Issues, so the extra Issues write grant is unused by the API.
 
 | Call | Permission |
 | --- | --- |
@@ -142,6 +144,11 @@ It prints only `created` or `reused` and the PR URL. Use a slug that is not on t
 base branch, since an existing slug is rejected. Inspect the entire diff, close
 the PR without merging unless it is the real launch submission, and delete its
 branch. Then record the verified capabilities in this document.
+
+Last verified 2026-12-09: the App opened `Add recipe: verification-toast` from
+`recipe/verification-toast` to `main`. Its diff added only
+`recipes/verification-toast.yaml`; it was closed without merging and the branch was
+deleted.
 
 ## References
 

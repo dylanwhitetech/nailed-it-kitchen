@@ -5,10 +5,12 @@ The first usable release is the **beta**; advanced recipe grids and other extras
 
 **URL:** https://naileditkitchen.dylanlabs.dev (not live yet)
 
-> **Status:** beta scope is agreed; the frontend shell exists and the rest of the application is in
-> progress. The site is not live yet. GitHub has one Beta delivery epic and a separate Post-beta
-> backlog. Follow actual prerequisites and native issue dependencies, not legacy phase or sequence
-> numbers.
+> **Status:** the beta application is built: browsing, keyword search, recipe pages, the
+> paste/preview submission page, the recipe PR publisher, migrations/seed, recipe sync, the Helm
+> chart and automated releases. The GitHub App publisher is verified. The site is not live yet:
+> first production onboarding and a verified restore remain ([operations](docs/operations.md)).
+> GitHub has one Beta delivery epic and a separate Post-beta backlog. Follow actual prerequisites
+> and native issue dependencies, not legacy phase or sequence numbers.
 
 ## Team
 
@@ -57,15 +59,15 @@ It runs on a 3-node Raspberry Pi 4 (arm64) k3s cluster managed with Flux in
 | Photos | Post-beta | Text-only recipes keep storage and moderation simple. |
 | Containers | Docker Desktop for local dev; multi-arch (amd64/arm64) images on GHCR; k3s runs them with containerd | The same images run on laptops, in CI and on the Pis. Compose starts locally with one command. |
 | Hosting | Helm chart → OCI on GHCR → Flux in k3s-infrastructure; Cloudflare Tunnel → ingress-nginx | GitOps: the cluster state is in git and every change is a reviewed PR. The tunnel avoids opening home ports and Cloudflare handles TLS. |
-| GitHub from the API | GitHub App `naileditkitchen-bot`; beta needs Contents and Pull requests write approval | Short-lived repository-scoped tokens. The verified issues-only setup does not yet support the planned PR workflow. |
+| GitHub from the API | GitHub App `naileditkitchen-bot` with Contents and Pull requests write (verified) | Short-lived repository-scoped tokens; the API never requests the extra Issues write grant. |
 | Styling | Simple CSS, small React components and original NIK branding | Clean beta first; Arthur can restyle it later without a design-system dependency. |
 | AI-first | `AGENTS.md` rules plus Copilot agents, skills and instructions in `.github/`; decisions in `guidance/` | Copilot follows the same rules as humans, and anyone can hand it an issue. |
 
 ## How recipe submission works
 
-This is the agreed beta contract; the recipe format, validator, paste extraction rules and
-submission protections exist ([recipe format](docs/recipe-format.md),
-[recipe submissions](docs/submissions.md)); the submission form and GitHub publishing do not yet:
+This beta flow is implemented ([recipe format](docs/recipe-format.md),
+[recipe submissions](docs/submissions.md)); production use waits for the owner verification gates
+in [operations](docs/operations.md#pause-or-resume-submissions):
 
 1. Paste one recipe using the template below. Deterministic parsing produces an editable preview.
 2. Confirm the preview after the form warns that the submission will be public on GitHub.
@@ -91,9 +93,10 @@ Instructions
 An optional `Source:` line after the title and an optional `Notes` section after the instructions
 are also accepted.
 
-The API switch defaults on, but the current Helm chart overrides it to off. Submissions also stay
-unavailable until Turnstile and GitHub publishing are configured. Disabling submissions leaves
-browsing/search available. Requests are
+The submission switch defaults on in the API and the Helm chart. Submissions stay unavailable
+until Turnstile and GitHub publishing are configured. Disabling submissions leaves
+browsing/search available; the server-side switch, not hiding the form, is what pauses them
+([emergency disable](docs/operations.md#pause-or-resume-submissions)). Requests are
 limited to 32 KiB and recipe content to 20,000 characters; text is validated, safely serialized and
 rendered as text, never executed. Malformed or ambiguous recipes must be corrected rather than
 guessed at. Human review still matters.
@@ -220,7 +223,7 @@ recipes/*.yaml   Reviewed plain-text recipes (docs/recipe-format.md)
 recipes/schema/  Recipe JSON Schema; recipes/validate.py validates and extracts
 recipes/source/  Original recipes used as test fixtures
 deploy/chart/    Helm chart and its kind smoke test (see docs/deployment.md)
-docs/            Contributor, CI, deployment, repository setup and recipe format
+docs/            Contributor, CI, deployment, operations, releases and recipe format
 guidance/        Lasting decisions (one record per decision)
 .github/         Copilot agents, skills, instructions, templates, workflows
 ```

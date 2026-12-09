@@ -11,9 +11,9 @@ configuration or workflow changes. Submissions require configured publishing and
 2. Work on an issue-specific branch or an existing session-managed branch, not `main`.
    Follow the branch naming rules in the [`gh-pr-drafter` skill](.github/skills/gh-pr-drafter/SKILL.md);
    do not rename a session-managed branch.
-3. Run the checks applicable to the change before pushing. The
-   [local Docker workflow](README.md#run--test-locally-docker) and application checks are
-   planned, not runnable yet; do not report them as passing until implemented.
+3. Run the checks applicable to the change before pushing, using the
+   [local Docker workflow](README.md#run--test-locally-docker). For documentation-only changes,
+   run the available documentation checks and say which application checks were not run.
 4. Open a pull request using the repository template and link the issue with `Closes #N`.
    A human CODEOWNER reviews and merges it; agents never merge.
 
