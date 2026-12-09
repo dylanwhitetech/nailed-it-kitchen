@@ -79,6 +79,36 @@ class ImportRecipesTest(unittest.TestCase):
         self.assertFalse((self.dir / "popovers.yaml").exists())
         self.assertIn("nope", err)
 
+    def test_removal_rejects_paths_and_dry_run_preserves_file(self):
+        target = self.dir / "toast.yaml"
+        target.write_text("keep", encoding="utf-8")
+        code, out, _ = run(
+            import_recipes.main, "--remove", "toast", "--dry-run", recipes_dir=self.dir
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("would remove toast.yaml", out)
+        self.assertTrue(target.exists())
+        code, _, err = run(
+            import_recipes.main,
+            "--remove",
+            "../toast",
+            str(target.with_suffix("")),
+            recipes_dir=self.dir,
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("invalid recipe slug", err)
+        self.assertTrue(target.exists())
+
+    def test_rejects_yaml_anchors_and_aliases_before_writing(self):
+        self.source.write_text(
+            "title: Toast\ningredients: &list [bread]\ninstructions: *list\n",
+            encoding="utf-8",
+        )
+        code, _, err = run(import_recipes.main, str(self.source), recipes_dir=self.dir)
+        self.assertEqual(code, 1)
+        self.assertIn("anchors and aliases", err)
+        self.assertFalse((self.dir / "toast.yaml").exists())
+
 
 def fake_gh(view, threads):
     def runner(args):
@@ -87,7 +117,14 @@ def fake_gh(view, threads):
         return json.dumps(
             {
                 "data": {
-                    "repository": {"pullRequest": {"reviewThreads": {"nodes": threads}}}
+                    "repository": {
+                        "pullRequest": {
+                            "reviewThreads": {
+                                "nodes": threads,
+                                "pageInfo": {"hasNextPage": False, "endCursor": None},
+                            }
+                        }
+                    }
                 }
             }
         )
@@ -153,6 +190,39 @@ class PrStatusTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("#9", err)
 
+    def test_fetches_all_pages_including_outdated_unresolved(self):
+        calls = []
+
+        def runner(args):
+            calls.append(args)
+            second = "cursor=next" in args
+            page = {
+                "nodes": (
+                    [
+                        {
+                            "isResolved": False,
+                            "isOutdated": True,
+                            "path": "old",
+                            "line": None,
+                            "comments": {"nodes": []},
+                        }
+                    ]
+                    if second
+                    else []
+                ),
+                "pageInfo": {
+                    "hasNextPage": not second,
+                    "endCursor": None if second else "next",
+                },
+            }
+            return json.dumps(
+                {"data": {"repository": {"pullRequest": {"reviewThreads": page}}}}
+            )
+
+        threads = pr_status.unresolved_threads(runner, "o/r", 7)
+        self.assertEqual([thread["path"] for thread in threads], ["old"])
+        self.assertEqual(len(calls), 2)
+
 
 class ReleaseVerifyTest(unittest.TestCase):
     def runner(self, conclusion):
@@ -175,12 +245,18 @@ class ReleaseVerifyTest(unittest.TestCase):
         return inner
 
     def test_success_with_anonymous_pull(self):
+        def fetcher(url, headers):
+            if "/token?" in url:
+                return 200, b'{"token":"anonymous-token"}'
+            self.assertEqual(headers["Authorization"], "Bearer anonymous-token")
+            return 200, b""
+
         code, out, _ = run(
             release_verify.main,
             "--version",
             "0.1.0",
             runner=self.runner("success"),
-            fetcher=lambda url, headers: 200,
+            fetcher=fetcher,
         )
         self.assertEqual(code, 0)
         self.assertIn("result: pass", out)
@@ -193,7 +269,7 @@ class ReleaseVerifyTest(unittest.TestCase):
             "--log-tail",
             "1",
             runner=self.runner("failure"),
-            fetcher=lambda url, headers: 401,
+            fetcher=lambda url, headers: (401, b""),
         )
         self.assertEqual(code, 1)
         self.assertIn("| boom", out)

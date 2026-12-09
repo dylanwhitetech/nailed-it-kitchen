@@ -19,10 +19,11 @@ VIEW_FIELDS = (
     "reviewDecision,statusCheckRollup"
 )
 THREADS_QUERY = """
-query($owner: String!, $name: String!, $number: Int!) {
+query($owner: String!, $name: String!, $number: Int!, $cursor: String) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
-      reviewThreads(first: 100) {
+      reviewThreads(first: 100, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
         nodes {
           isResolved
           isOutdated
@@ -78,10 +79,12 @@ def summarize_checks(rollup: Sequence[dict]) -> dict:
 
 
 def unresolved_threads(runner: Runner, repo: str, number: int) -> list[dict]:
-    """Return unresolved, non-outdated review threads with the first comment's author and URL."""
+    """Return all unresolved review threads with the first comment's author and URL."""
     owner, name = repo.split("/", 1)
-    output = runner(
-        [
+    threads = []
+    cursor = None
+    while True:
+        args = [
             "api",
             "graphql",
             "-f",
@@ -93,24 +96,31 @@ def unresolved_threads(runner: Runner, repo: str, number: int) -> list[dict]:
             "-F",
             f"number={number}",
         ]
-    )
-    nodes = json.loads(output)["data"]["repository"]["pullRequest"]["reviewThreads"][
-        "nodes"
-    ]
-    threads = []
-    for node in nodes:
-        if node["isResolved"] or node["isOutdated"]:
-            continue
-        first = (node["comments"]["nodes"] or [{}])[0]
-        threads.append(
-            {
-                "path": node["path"],
-                "line": node["line"],
-                "author": (first.get("author") or {}).get("login", "unknown"),
-                "url": first.get("url", ""),
-                "excerpt": " ".join((first.get("body") or "").split())[:140],
-            }
-        )
+        if cursor is not None:
+            args.extend(["-f", f"cursor={cursor}"])
+        page = json.loads(runner(args))["data"]["repository"]["pullRequest"][
+            "reviewThreads"
+        ]
+        for node in page["nodes"]:
+            if node["isResolved"]:
+                continue
+            first = (node["comments"]["nodes"] or [{}])[0]
+            threads.append(
+                {
+                    "path": node["path"],
+                    "line": node["line"],
+                    "author": (first.get("author") or {}).get("login", "unknown"),
+                    "url": first.get("url", ""),
+                    "excerpt": " ".join((first.get("body") or "").split())[:140],
+                }
+            )
+        info = page["pageInfo"]
+        if not info["hasNextPage"]:
+            break
+        next_cursor = info["endCursor"]
+        if not next_cursor or next_cursor == cursor:
+            raise RuntimeError("review thread pagination returned an invalid cursor")
+        cursor = next_cursor
     return threads
 
 

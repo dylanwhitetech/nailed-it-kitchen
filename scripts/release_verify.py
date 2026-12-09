@@ -22,7 +22,7 @@ OWNER = "dylanwhitetech"
 MANIFEST_ACCEPT = "application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json"
 
 Runner = Callable[[Sequence[str]], str]
-Fetcher = Callable[[str, dict[str, str]], int]
+Fetcher = Callable[[str, dict[str, str]], tuple[int, bytes]]
 
 
 def run_gh(args: Sequence[str]) -> str:
@@ -35,16 +35,16 @@ def run_gh(args: Sequence[str]) -> str:
     return result.stdout
 
 
-def fetch_status(url: str, headers: dict[str, str]) -> int:
-    """Return the HTTP status of an unauthenticated GET, or 0 when the host is unreachable."""
+def fetch_status(url: str, headers: dict[str, str]) -> tuple[int, bytes]:
+    """Return HTTP status and body, or status 0 when the host is unreachable."""
     request = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
-            return response.status
+            return response.status, response.read()
     except urllib.error.HTTPError as exc:
-        return exc.code
+        return exc.code, b""
     except (urllib.error.URLError, TimeoutError):
-        return 0
+        return 0, b""
 
 
 def latest_run(runner: Runner, repo: str) -> dict:
@@ -77,16 +77,20 @@ def failed_log_tail(runner: Runner, repo: str, run_id: int, lines: int) -> list[
 def anonymous_pull(fetcher: Fetcher, repository: str, tag: str) -> bool:
     """Return True when a manifest can be fetched from GHCR with no credentials."""
     token_url = f"https://ghcr.io/token?scope=repository:{repository}:pull"
-    token_status = fetcher(token_url, {})
+    token_status, body = fetcher(token_url, {})
     if token_status != 200:
         return False
-    return (
-        fetcher(
-            f"https://ghcr.io/v2/{repository}/manifests/{tag}",
-            {"Accept": MANIFEST_ACCEPT},
-        )
-        == 200
+    try:
+        token = json.loads(body)["token"]
+    except (json.JSONDecodeError, UnicodeDecodeError, KeyError, TypeError):
+        return False
+    if not isinstance(token, str) or not token:
+        return False
+    status, _ = fetcher(
+        f"https://ghcr.io/v2/{repository}/manifests/{tag}",
+        {"Accept": MANIFEST_ACCEPT, "Authorization": f"Bearer {token}"},
     )
+    return status == 200
 
 
 def artifact_targets(version: str) -> list[tuple[str, str]]:

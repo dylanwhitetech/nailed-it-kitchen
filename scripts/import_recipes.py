@@ -12,6 +12,7 @@ Usage: ``python scripts/import_recipes.py SOURCE [--exclude SLUG ...] [--overwri
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -27,7 +28,7 @@ import validate
 def load_records(text: str) -> list[dict]:
     """Return recipe mappings from a list, a ``recipes:`` mapping, or a multi-document stream."""
     records: list = []
-    for document in yaml.safe_load_all(text):
+    for document in yaml.load_all(text, Loader=validate._StrictSafeLoader):
         if isinstance(document, dict) and isinstance(document.get("recipes"), list):
             records.extend(document["recipes"])
         elif isinstance(document, list):
@@ -72,14 +73,20 @@ def plan_import(
 
 
 def remove_slugs(
-    slugs: Sequence[str], recipes_dir: Path
+    slugs: Sequence[str], recipes_dir: Path, *, dry_run: bool = False
 ) -> tuple[list[Path], list[str]]:
     """Delete ``<slug>.yaml`` files; report slugs with no file."""
     removed, problems = [], []
     for slug in slugs:
+        if len(slug) > validate.MAX_SLUG_CHARS or not re.fullmatch(
+            r"[a-z0-9]+(?:-[a-z0-9]+)*", slug
+        ):
+            problems.append(f"{slug}: invalid recipe slug")
+            continue
         path = recipes_dir / f"{slug}.yaml"
         if path.is_file():
-            path.unlink()
+            if not dry_run:
+                path.unlink()
             removed.append(path)
         else:
             problems.append(f"{slug}: no such recipe file")
@@ -102,10 +109,10 @@ def main(
 
     problems: list[str] = []
     if args.remove:
-        removed, found = remove_slugs(args.remove, recipes_dir)
+        removed, found = remove_slugs(args.remove, recipes_dir, dry_run=args.dry_run)
         problems += found
         for path in removed:
-            print(f"removed {path.name}")
+            print(f"{'would remove' if args.dry_run else 'removed'} {path.name}")
     if args.source:
         try:
             records = load_records(args.source.read_text(encoding="utf-8"))
