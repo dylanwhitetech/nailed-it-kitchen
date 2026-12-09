@@ -1,4 +1,4 @@
-# 0024: Verified App permissions and chart submission switch on
+# 0025: Verified App permissions and chart submission switch on
 
 ## Status
 Accepted

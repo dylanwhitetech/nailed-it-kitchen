@@ -13,20 +13,19 @@ covers code, configuration, or workflows.
 
 ## Conventions
 
-- **Branch and PR title:** `<type>/<issue-number>-<short-hyphenated-description>`, e.g.
+- **Branch:** `<type>/<issue-number>-<short-hyphenated-description>`, e.g.
   `feat/1234-add-feature-x`. Types only `feat|fix|cicd|chore` (docs are `chore`); the positive
   GitHub issue number (not `S12`); lowercase kebab-case without spaces, underscores, or
   empty/consecutive hyphens. Use the current session branch; never rename an app-managed session
-  branch. If it does not conform, still give the PR a conforming title.
+  branch.
 - **Commits:** [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
   `type(scope)!: imperative summary`, types `feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert`;
   mark breaking changes with `!` or a `BREAKING CHANGE:` footer. Commit types are independent of
   branch types (`ci:` commits on a `cicd/...` branch). Copilot-authored commits end with
   `Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>`.
-- **Squash:** slash-form PR titles are not Conventional Commits. Suggest a squash message in the PR
-  notes (e.g. `feat: add feature x`); the human merger sets it so release-please can version the
-  change. For release-please's own PRs, keep its release title as the squash message per
-  [release versioning](../../../docs/releases.md#versions).
+- **PR title:** free-form and descriptive; it becomes the squash commit. Start it with `feat:` or
+  `fix:` only when merging should cut a release
+  ([guidance 0024](../../../guidance/0024-free-form-pr-titles.md)).
 
 ## Inputs
 
@@ -51,7 +50,7 @@ covers code, configuration, or workflows.
 
    ```sh
    git push -u origin HEAD
-   gh pr create --base main --title "feat/1234-add-feature-x" --body-file pr.md [--draft]
+   gh pr create --base main --title "Add feature x" --body-file pr.md [--draft]
    ```
 
 5. Verify the PR head is your commit: compare full SHAs (`git rev-parse HEAD` vs
@@ -75,12 +74,12 @@ covers code, configuration, or workflows.
 
 ## Output
 
-Outcome first, then the PR URL, title, linked issue, and the suggested squash message. Copilot
+Outcome first, then the PR URL, title, linked issue, and whether merging it cuts a release. Copilot
 code review runs automatically when the PR opens or is marked ready.
 
 ## Check
 
-The PR title and branch match the conventions, the body keeps every template heading with
+The branch matches the conventions, the body keeps every template heading with
 `Closes #N`, every checked validation box has a recorded command and result, and the live PR head
 SHA equals the local `HEAD`.
 
