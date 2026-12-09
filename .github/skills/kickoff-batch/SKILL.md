@@ -30,7 +30,10 @@ relying on a model name or rate.
    that already failed on the baseline, the coordinator may set `kickoff.model` at creation (for
    example Fusion High or Max); `kickoff.auto_tier` applies only with `model: "auto"`, and
    its values are the tier IDs the app lists, not display names. Record in the kickoff the
-   reason and the stop condition (for example "diagnose X, then stop"). Do not
+   reason and the stop condition (for example "diagnose X, then stop"). For mid-task escalation,
+   leave the running session unchanged and create one focused new child with the findings so far,
+   failed approaches and the remaining question; it does not restart the assignment or duplicate
+   implementation, stops at its bounded objective, and returns its result to the original owner. Do not
    raise the tier "to be safe", and do not escalate mechanical work: use the scripts instead
    ([`recipe-import`](../recipe-import/SKILL.md), [`pr-status`](../pr-status/SKILL.md)).
 4. **Write a complete, standalone kickoff** with the verbatim request, issue links, the stop
