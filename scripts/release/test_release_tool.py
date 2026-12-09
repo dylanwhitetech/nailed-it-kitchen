@@ -111,11 +111,12 @@ def test_set_yaml_scalar_quotes_values_that_would_not_load_as_strings():
     assert updated == 'version: "123" # x-release-please-version\n'
 
 
-def test_set_yaml_scalar_edits_the_requested_document_only():
-    updated = rt.set_yaml_scalar(HELMRELEASE, ["metadata", "name"], "other", document=1)
-    docs = list(yaml.safe_load_all(updated))
-    assert docs[0]["metadata"]["name"] == "naileditkitchen"
-    assert docs[1]["metadata"]["name"] == "other"
+@pytest.mark.parametrize("preamble", ["", "# Managed by GitOps\n\n"])
+def test_update_helmrelease_edits_the_requested_document_only(preamble):
+    text = preamble + HELMRELEASE
+    updated, previous = rt.update_helmrelease(text, "0.2.0")
+    assert previous == "0.1.0"
+    assert updated == text.replace('version: "0.1.0"', 'version: "0.2.0"')
 
 
 @pytest.mark.parametrize(
@@ -441,10 +442,8 @@ def test_promote_reports_existing_pr_and_noop(tmp_path):
     assert rt.promote(runner, infra, "0.2.0", "url", TARGET_PATH).endswith("pull/6")
     call = runner.ran("gh pr list")[0]
     assert call[call.index("--base") + 1] == "main"
-    assert (
-        call[call.index("--head") + 1]
-        == "dylanwhitetech:automation/naileditkitchen-chart-0.2.0"
-    )
+    assert call[call.index("--head") + 1] == "automation/naileditkitchen-chart-0.2.0"
+    assert not runner.ran("git")
     assert target.read_text(encoding="utf-8") == HELMRELEASE
     assert "already pins" in rt.promote(
         promote_runner(), infra, "0.1.0", "url", TARGET_PATH

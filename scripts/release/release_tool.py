@@ -105,7 +105,8 @@ def _document_bounds(lines: list[str]) -> list[tuple[int, int]]:
             start = index + 1
     bounds.append((start, len(lines)))
     if len(bounds) > 1 and not any(
-        line.strip() for line in lines[bounds[0][0] : bounds[0][1]]
+        line.strip() and not line.lstrip().startswith("#")
+        for line in lines[: bounds[0][1]]
     ):
         bounds.pop(0)
     return bounds
@@ -601,7 +602,7 @@ def promote(
         "--repo",
         INFRA_REPO,
         "--head",
-        f"{OWNER}:{branch}",
+        branch,
         "--base",
         INFRA_BASE_BRANCH,
         "--state",
