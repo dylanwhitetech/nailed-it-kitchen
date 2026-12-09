@@ -24,7 +24,9 @@ covers code, configuration, or workflows.
   branch types (`ci:` commits on a `cicd/...` branch). Copilot-authored commits end with
   `Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>`.
 - **Squash:** slash-form PR titles are not Conventional Commits. Suggest a squash message in the PR
-  notes (e.g. `feat: add feature x`); the human merger sets it.
+  notes (e.g. `feat: add feature x`); the human merger sets it so release-please can version the
+  change. For release-please's own PRs, keep its release title as the squash message per
+  [release versioning](../../../docs/releases.md#versions).
 
 ## Inputs
 

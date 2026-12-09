@@ -10,10 +10,11 @@ another push cannot cancel its pending image publication.
 | `Backend` | PRs, `main` | Ruff lint and format check, then pytest against a disposable PostgreSQL 17 service. `TEST_DATABASE_URL` is set, so database tests run instead of being skipped. |
 | `Frontend` | PRs, `main` | `npm ci`, Oxlint (warnings fail), Vitest, then type check and production build. |
 | `Recipes` | PRs, `main` | Validates `recipes/*.yaml` against the plain recipe schema, runs the validator/fixture tests and Ruff. |
+| `Release tooling` | PRs, `main` | pytest and Ruff for `scripts/release`, the [release workflow](releases.md)'s publish/promote logic, using a fake command runner (nothing is published). |
 | `Helm chart applicability` | PRs, `main` | `helm lint` and `helm template` with pinned Helm (including checks that an unreleased chart or a `latest` tag does not render), then a disposable kind cluster with a pinned CloudNativePG operator runs [`deploy/chart/smoke-test.sh`](../deploy/chart/smoke-test.sh): fresh install, upgrade, backup and rollback. |
 | `Agentic structure` | PRs, `main` | Unit-tests and runs `scripts/check_agentic_structure.py`: checks required agent/skill frontmatter, guidance Status and resolvable paths; reports line budgets and skill section patterns as non-blocking recommendations. See [guidance 0022](../guidance/0022-icm-agentic-context-structure.md). |
 | `Image build (api)`, `Image build (web)` | PRs | Buildx builds `linux/amd64` and `linux/arm64` images without pushing them. |
-| `Image publish (api)`, `Image publish (web)` | pushes to `main` | After the Backend, Frontend, Recipes and Helm chart checks pass, builds both platforms and pushes one tag per image. |
+| `Image publish (api)`, `Image publish (web)` | pushes to `main` | After the Backend, Frontend, Recipes, Helm chart and Release tooling checks pass, builds both platforms and pushes one tag per image. |
 
 ## Published images
 
@@ -24,7 +25,8 @@ the full commit SHA:
 - `ghcr.io/dylanwhitetech/naileditkitchen-web:<commit-sha>`
 
 No moving tag such as `latest` is pushed; deployments reference a commit SHA. Each run's summary
-records the pushed tag and digest. Builds use each Dockerfile's final stage, so any test or
+records the pushed tag and digest. Versioned releases reuse these images: the
+[release workflow](releases.md) publishes a chart that pins them by digest and never rebuilds them. Builds use each Dockerfile's final stage, so any test or
 development stage must come before the production stage. Package visibility and pull access are
 owner-controlled GHCR settings and are not changed by the workflow.
 
@@ -61,6 +63,11 @@ docker stop nik-test-pg
 .venv/bin/python recipes/validate.py
 .venv/bin/python -m pytest recipes
 .venv/bin/python -m ruff check recipes && .venv/bin/python -m ruff format --check recipes
+
+# Release tooling
+.venv/bin/python -m pip install -r scripts/release/requirements.txt
+.venv/bin/python -m pytest scripts/release
+.venv/bin/python -m ruff check scripts/release && .venv/bin/python -m ruff format --check scripts/release
 
 # Frontend
 (cd frontend && npm ci && npm run lint && npm test && npm run build)

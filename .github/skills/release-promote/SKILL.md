@@ -1,6 +1,6 @@
 ---
 name: release-promote
-description: "Verifies Nailed It Kitchen release artifacts, prepares the production promotion PR in dylanwhitetech/k3s-infrastructure through a session in that repo, and verifies the rollout with read-only checks. Use for releases, promotions, or production deployment health."
+description: "Verifies Nailed It Kitchen releases, GitOps promotion PRs in dylanwhitetech/k3s-infrastructure, and production rollouts with read-only checks. Use for releases, promotions, or production deployment health."
 ---
 
 # Release and promote
@@ -20,10 +20,8 @@ Follow it; do not restate it here.
 
 - A promotion PR changes only that chart version pin, never an image digest or tag; the chart
   release selects the images. So this repo releases both the images and the chart first.
-- k3s has no kitchen HelmRelease yet (that directory holds only the namespace, RBAC, and SOPS
-  secrets). The first promotion PR adds the HelmRelease pinned to an exact chart version; only
-  after it merges do pin-only bumps apply.
-
+- First onboarding is a separate reviewed infrastructure change, not an automated promotion.
+  Check the live prerequisites in [the release runbook](../../../docs/releases.md#first-onboarding).
 - Work in each repo happens in its own session (the `NIK` project coordinates both); this session
   never edits, commits to, or pushes the infrastructure repo.
 - The infrastructure change is always a PR, never a push to its `main`. It follows that repo's
@@ -41,17 +39,14 @@ Follow it; do not restate it here.
 
 ## Steps
 
-1. **Verify artifacts.** Confirm the `CI` run for the SHA succeeded on `main` and its images are
-   published as described in [CI docs](../../../docs/ci.md#published-images); record each image
-   digest (`docker buildx imagetools inspect <image>`). Confirm a published chart version that
-   references those images. Until release automation and `deploy/chart/` exist, report the chart
-   release as unavailable and stop before promotion.
-2. **Promote.** Create a session in `dylanwhitetech/k3s-infrastructure` (`create_session`) whose
-   prompt links the promotion record and gives the chart version, image digests (for evidence),
-   and source SHA. On a branch, that session either adds the first kitchen HelmRelease pinned to
-   that exact chart version or, once it exists, changes only that pin, then opens a PR following
-   the skills above; it never pushes to `main`. Wait for its CI to pass and a human to merge it.
-   If a session cannot be created, report it.
+1. **Verify artifacts.** Follow the [release runbook](../../../docs/releases.md): confirm the
+   reviewed release, its source SHA and successful `main` CI run, both published multi-arch image
+   indexes, and the published chart pinning those digests. Report any missing prerequisite and
+   stop before promotion. Never publish, tag, release, or merge yourself.
+2. **Verify promotion.** Check the `Release` run and the PR it opened; report missing
+   prerequisites or use only the runbook's documented retry when authorized. For first onboarding,
+   use a separate session in `dylanwhitetech/k3s-infrastructure` with the verified chart version,
+   source SHA, image digests and promotion record. A human merges after CI passes.
 3. **Verify the rollout** after merge and Flux reconciliation, read-only, only for resources that
    exist:
 
