@@ -11,7 +11,7 @@ another push cannot cancel its pending image publication.
 | `Frontend` | PRs, `main` | `npm ci`, Oxlint (warnings fail), Vitest, then type check and production build. |
 | `Recipes` | PRs, `main` | Validates `recipes/*.yaml` against the plain recipe schema, runs the validator/fixture tests and Ruff. |
 | `Helm chart applicability` | PRs, `main` | **Not Helm validation.** Reports "not applicable" while `deploy/chart/` does not exist, and fails once it does until real chart checks replace it. |
-| `Agentic structure` | PRs, `main` | Unit-tests and runs `scripts/check_agentic_structure.py`: size limits for `AGENTS.md` and agents, agent `name`/`description` frontmatter and no numbered steps or code blocks in agent bodies, skill contract sections, guidance Status, and resolvable paths. See [guidance 0022](../guidance/0022-icm-agentic-context-structure.md). |
+| `Agentic structure` | PRs, `main` | Unit-tests and runs `scripts/check_agentic_structure.py`: checks required agent/skill frontmatter, guidance Status and resolvable paths; reports line budgets and skill section patterns as non-blocking recommendations. See [guidance 0022](../guidance/0022-icm-agentic-context-structure.md). |
 | `Image build (api)`, `Image build (web)` | PRs | Buildx builds `linux/amd64` and `linux/arm64` images without pushing them. |
 | `Image publish (api)`, `Image publish (web)` | pushes to `main` | After the Backend, Frontend, Recipes and Helm chart checks pass, builds both platforms and pushes one tag per image. |
 

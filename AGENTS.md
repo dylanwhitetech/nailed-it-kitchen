@@ -1,7 +1,8 @@
 # AGENTS.md
 
 Nailed It Kitchen: a public recipe site (React/Vite web, FastAPI API, PostgreSQL on CloudNativePG,
-Helm on k3s via GitOps). This file routes; it does not hold procedures. Read only what the task needs.
+Helm on k3s via GitOps). This file routes and records hard rules; link reusable workflows to skills.
+Read only what the task needs.
 
 ## Layout
 
@@ -10,10 +11,10 @@ Helm on k3s via GitOps). This file routes; it does not hold procedures. Read onl
 | `frontend/`, `backend/`, `recipes/`, `compose.yaml` | App, API, reviewed recipes, local stack ([README](README.md)) |
 | `docs/` | How-to docs for contributors and operators |
 | `guidance/` | Why: one lasting decision per record ([index](guidance/README.md)) |
-| `.github/agents/` | Role shells: role, boundaries, skills used |
-| `.github/skills/` | Procedures as contracts (Inputs, Steps, Output, Check) |
+| `.github/agents/` | Specialist roles, behavior, boundaries, and tools |
+| `.github/skills/` | Reusable workflows, with scripts and references as needed |
 | `.github/instructions/` | Path-specific rules, loaded only for matching files |
-| `scripts/check_agentic_structure.py` | CI check that keeps this structure intact |
+| `scripts/check_agentic_structure.py` | CI checks required structure and reports advisory recommendations |
 
 ## Route by task
 

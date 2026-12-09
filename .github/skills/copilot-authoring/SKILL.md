@@ -25,17 +25,17 @@ One home per fact; link to it instead of copying it.
 
 | Content | Home |
 | --- | --- |
-| Task routing and hard, non-discoverable rules | `AGENTS.md` (stay under 80 lines; route, never hold procedures) |
-| An agent's role, boundaries, and which skills it uses | `.github/agents/<name>.agent.md` (body under 40 lines; never steps, commands, checklists, or output formats) |
+| Task routing and hard, non-discoverable rules | `AGENTS.md` (prefer a concise router; link reusable workflows to skills) |
+| An agent's role, expertise, behavior, and tools | `.github/agents/<name>.agent.md` (keep focused on the specialist role; concise role-specific instructions may stay here) |
 | Rules for a set of paths (code style, review rules) | `.github/instructions/<name>.instructions.md` |
-| Procedures: inputs, steps, output, check | `.github/skills/<name>/SKILL.md` |
-| Repeatable or mechanical checks | A script, run by a skill's Check step or CI |
+| Reusable, repeatable workflows | `.github/skills/<name>/SKILL.md` (include steps, examples, and edge cases that help) |
+| Repeatable or mechanical checks | A script, run by CI or from a relevant skill |
 | Why a lasting decision was made | `guidance/NNNN-<slug>.md` |
 | Anything a ruleset, CODEOWNERS, or CI already enforces | The enforcing file; elsewhere one line naming it |
 
 [`scripts/check_agentic_structure.py`](../../../scripts/check_agentic_structure.py)
-enforces the size limits, agent frontmatter, no numbered steps or code blocks in agent bodies,
-skill contract sections, guidance Status, and path resolution in CI.
+checks required frontmatter, guidance Status, and path resolution. It reports line budgets and
+workflow-section patterns as recommendations, not failures.
 
 ## Steps
 

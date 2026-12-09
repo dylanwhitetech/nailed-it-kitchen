@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
-"""Check that the repository's agentic context keeps its ICM shape.
+"""Check required structure and report recommendations for the repository's agentic context.
 
 Fails when:
 
-- ``AGENTS.md`` exceeds its line budget, or a custom agent body exceeds its budget;
-- a custom agent lacks ``name`` or ``description`` frontmatter, or its body holds numbered steps
-  or a fenced code block (procedures belong in skills, checks in scripts);
-- a skill lacks ``name``/``description`` frontmatter (``name`` must match its folder) or its
-  ``Inputs``, ``Steps``, ``Output`` and ``Check`` sections;
+- a custom agent lacks ``description`` frontmatter;
+- a skill lacks ``name``/``description`` frontmatter (``name`` must match its folder);
 - a relative Markdown link, or a backticked repository path, in ``AGENTS.md``, agents, skills,
   instructions or guidance does not resolve;
 - a numbered guidance record has no ``## Status`` value.
 
+Reports, but does not fail on, line-budget or skill-section recommendations.
 Backticked text counts as a repository path only when its first segment is a tracked or
 untracked-but-not-ignored top-level entry, so commands, globs, placeholders and paths in other
 repositories are ignored. Standard library only; the same script runs in
@@ -38,7 +36,6 @@ CODE = re.compile(r"`([^`\n]+)`")
 NOT_A_PATH = re.compile(r"[\s<>*{}$|:?=@,;()\[\]\"'\\]")
 FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.DOTALL)
 STATUS = re.compile(r"^##\s+Status\s*\n+\s*([^\s#].*)$", re.MULTILINE)
-PROCEDURE = re.compile(r"^[ \t]*(\d+[.)][ \t]|```|~~~)", re.MULTILINE)
 
 
 def repo_entries(root: Path) -> set[str]:
@@ -95,7 +92,7 @@ def check_references(path: Path, text: str, root: Path, entries: set[str]) -> li
 
 
 def check(root: Path) -> list[str]:
-    """Return every structure problem as ``relative/path: message``."""
+    """Return required structure problems as ``relative/path: message``."""
     problems: list[tuple[Path, str]] = []
     entries = repo_entries(root)
     github = root / ".github"
@@ -106,20 +103,12 @@ def check(root: Path) -> list[str]:
         problems.append((agents_md, "missing"))
     else:
         scanned.append(agents_md)
-        if len(agents_md.read_text(encoding="utf-8").splitlines()) > AGENTS_MAX_LINES:
-            problems.append((agents_md, f"over {AGENTS_MAX_LINES} lines; route to skills instead"))
 
     for agent in sorted((github / "agents").glob("*.agent.md")):
         scanned.append(agent)
-        meta, body = split_frontmatter(agent.read_text(encoding="utf-8"))
-        for key in ("name", "description"):
-            if not meta.get(key):
-                problems.append((agent, f"frontmatter missing `{key}`"))
-        lines = len(body.strip("\n").splitlines())
-        if lines > AGENT_BODY_MAX_LINES:
-            problems.append((agent, f"body is {lines} lines (max {AGENT_BODY_MAX_LINES})"))
-        if PROCEDURE.search(body):
-            problems.append((agent, "body holds numbered steps or a code block; move to a skill"))
+        meta, _ = split_frontmatter(agent.read_text(encoding="utf-8"))
+        if not meta.get("description"):
+            problems.append((agent, "frontmatter missing `description`"))
 
     for skill in sorted((github / "skills").glob("*/SKILL.md")):
         meta, body = split_frontmatter(skill.read_text(encoding="utf-8"))
@@ -128,9 +117,6 @@ def check(root: Path) -> list[str]:
                 problems.append((skill, f"frontmatter missing `{key}`"))
         if meta.get("name") and meta["name"] != skill.parent.name:
             problems.append((skill, f"name `{meta['name']}` does not match its folder"))
-        for section in SKILL_SECTIONS:
-            if not re.search(rf"^##\s+{section}\s*$", body, re.MULTILINE):
-                problems.append((skill, f"missing `## {section}` section"))
     scanned += sorted((github / "skills").glob("**/*.md"))
     scanned += sorted((github / "instructions").glob("*.instructions.md"))
 
@@ -147,15 +133,49 @@ def check(root: Path) -> list[str]:
     return [f"{path.relative_to(root).as_posix()}: {message}" for path, message in problems]
 
 
+def recommendations(root: Path) -> list[str]:
+    """Return optional ICM size and skill-structure recommendations."""
+    notices = []
+    agents_md = root / "AGENTS.md"
+    if agents_md.is_file():
+        lines = len(agents_md.read_text(encoding="utf-8").splitlines())
+        if lines > AGENTS_MAX_LINES:
+            notices.append(f"AGENTS.md: {lines} lines (recommended max {AGENTS_MAX_LINES})")
+
+    github = root / ".github"
+    for agent in sorted((github / "agents").glob("*.agent.md")):
+        _, body = split_frontmatter(agent.read_text(encoding="utf-8"))
+        lines = len(body.strip("\n").splitlines())
+        if lines > AGENT_BODY_MAX_LINES:
+            notices.append(
+                f"{agent.relative_to(root).as_posix()}: body is {lines} lines "
+                f"(recommended max {AGENT_BODY_MAX_LINES})"
+            )
+
+    for skill in sorted((github / "skills").glob("*/SKILL.md")):
+        _, body = split_frontmatter(skill.read_text(encoding="utf-8"))
+        for section in SKILL_SECTIONS:
+            if not re.search(rf"^##\s+{section}\s*$", body, re.MULTILINE):
+                notices.append(
+                    f"{skill.relative_to(root).as_posix()}: "
+                    f"consider adding `## {section}` for the workflow contract"
+                )
+    return notices
+
+
 def main() -> int:
-    """Run the checks and print one line per problem, then ``pass`` or ``fail``."""
+    """Run required checks and print optional recommendations."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     root = parser.parse_args().root.resolve()
     problems = check(root)
+    notices = recommendations(root)
     for problem in problems:
         print(problem)
+    for notice in notices:
+        print(f"warning: {notice}")
     verdict = f"fail ({len(problems)} problems)" if problems else "pass"
+    verdict += f", {len(notices)} recommendations"
     print(f"agentic structure: {verdict}")
     return 1 if problems else 0
 

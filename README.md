@@ -169,7 +169,7 @@ the Copilot CLI and the Copilot cloud agent on GitHub.
 | `.github/skills/visual-explanation/` | Explains a topic with a concise visual or focused, accessible HTML artifact. |
 | `.github/skills/field-notes/` | Records agentic learnings/blockers in the session folder (never the repo) for a curator. |
 | `.github/skills/copilot-authoring/` | Standards and the "where does this go" table for agents, skills, instructions and templates, plus the resource catalogue `references.md`. |
-| `scripts/check_agentic_structure.py` | CI check that keeps `AGENTS.md` and agents small, skills as contracts, and paths resolvable. |
+| `scripts/check_agentic_structure.py` | CI checks required agent/skill frontmatter, guidance Status, and resolvable paths; reports optional size and workflow-structure recommendations. |
 
 Code review uses the built-in Copilot code review on GitHub, guided by
 `.github/instructions/code-review.instructions.md`.
