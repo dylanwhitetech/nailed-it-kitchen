@@ -6,7 +6,7 @@ The planned public recipe contribution path is through the app; the form is not 
 1. Start from an issue whose prerequisites are complete. Read the README and relevant
    `guidance/` records before changing the agreed scope or stack.
 2. Work on an issue-specific branch or an existing session-managed branch, not `main`.
-   Follow the branch naming rules in [AGENTS.md](AGENTS.md#branch-pr-title-and-commit-conventions);
+   Follow the branch naming rules in the [`gh-pr-drafter` skill](.github/skills/gh-pr-drafter/SKILL.md);
    do not rename a session-managed branch.
 3. Run the checks applicable to the change before pushing. The
    [local Docker workflow](README.md#run--test-locally-docker) and application checks are
@@ -16,7 +16,7 @@ The planned public recipe contribution path is through the app; the form is not 
 
 Commits use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/),
 for example `chore: document contributor workflow`. PR titles follow the separate
-issue-prefixed convention in AGENTS.md. A human doing a squash merge must use a
+issue-prefixed convention in that skill. A human doing a squash merge must use a
 Conventional Commit squash message, not the slash-form PR title.
 
 Never commit credentials, private keys, tokens, or real `.env` values. Use the
