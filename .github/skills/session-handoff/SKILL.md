@@ -1,12 +1,14 @@
 ---
 name: session-handoff
-description: "Hands Nailed It Kitchen work to the test or deploy agent in a separate session or background subagent, sends revisions, and combines parallel results. Use when delegating, revising delegated work, or claiming parallel workstreams compose."
+description: "Adds Nailed It Kitchen-specific context and reporting requirements to Copilot's native agent and subagent handoffs. Use when handing off validation or deployment, requesting a revision, or assessing parallel results."
 ---
 
 # Session handoff
 
 Source: procedure moved from the previous `naileditkitchen-main` agent, where a curator field note
-had added it after reused assignments and partial session IDs broke follow-ups.
+had added it after reused assignments and partial session IDs broke follow-ups. This skill
+supplements Copilot's native delegation; it does not define a session lifecycle or replace the
+platform's agent and subagent behavior.
 
 ## Inputs
 
@@ -16,13 +18,20 @@ had added it after reused assignments and partial session IDs broke follow-ups.
 
 ## Steps
 
-1. **Hand off with complete context.** Give the issue, branch, changed files, and what to verify or
-   deploy. The child cannot delegate, so include everything it needs.
-2. **Address children by full ID.** Pass full session IDs from `list_sessions_and_chats` to
+1. **Use Copilot's native delegation.** Choose the agent, subagent, or session mechanism appropriate
+   to the task, following Copilot's own behavior. For repository validation or deployment, use
+   `naileditkitchen-test` or `naileditkitchen-deploy` when applicable. Do not prescribe a session
+   lifecycle here.
+2. **Hand off with complete context.** Give the issue, branch, changed files, and what to verify or
+   deploy. Include relevant prerequisites and constraints.
+3. **Keep noisy results compact.** Ask for the outcome, failed checks with exact commands and
+   results, unrun checks, and log file paths. Do not paste raw logs; use `local-validate` for
+   repository check selection and reporting.
+4. **Address follow-up sessions by full ID.** Pass full session IDs from `list_sessions_and_chats` to
    `get_session`; never prefixes or names.
-3. **Treat a revision after a completed report as new work.** Start a new assignment; do not reuse
+5. **Treat a revision after a completed report as new work.** Start a new assignment; do not reuse
    the closed assignment ID.
-4. **Before claiming parallel work composes,** confirm each producer's output signature matches its
+6. **Before claiming parallel work composes,** confirm each producer's output signature matches its
    consumer's input, and that each file has one owner.
 
 ## Output
@@ -32,9 +41,12 @@ workstreams compose with the signatures and owners checked.
 
 ## Check
 
-`pass` when every child was addressed by full session ID, each revision used a new assignment, and
-every composition claim names the signatures checked; otherwise report what is unverified.
+`pass` when handoffs include enough context, noisy results are concise, follow-ups use full session
+IDs and a new assignment after a completed report, and composition claims name the signatures
+checked; otherwise report what is unverified.
 
 ## References
 
 - About agent skills: https://docs.github.com/en/copilot/concepts/agents/about-agent-skills
+- Create custom agents for Copilot CLI (subagent context): https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli
+- Use subagents in your IDE: https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/use-copilot-agents/use-subagents
