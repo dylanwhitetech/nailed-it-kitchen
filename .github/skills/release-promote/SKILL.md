@@ -15,8 +15,14 @@ Follow it; do not restate it here.
 
 | Repo | Owns | Production effect |
 | --- | --- | --- |
-| `dylanwhitetech/nailed-it-kitchen` | App code, images (GHCR), chart, local deploys | None; publishing an image deploys nothing |
-| `dylanwhitetech/k3s-infrastructure` | Pinned image digests and chart versions Flux applies | Merging to its `main` is the production deploy |
+| `dylanwhitetech/nailed-it-kitchen` | App code, released images and chart, local deploys | None; publishing a release deploys nothing |
+| `dylanwhitetech/k3s-infrastructure` | The exact chart version pin under `kubernetes/apps/naileditkitchen/` that Flux applies | Merging to its `main` is the production deploy |
+
+- A promotion PR changes only that chart version pin, never an image digest or tag; the chart
+  release selects the images. So this repo releases both the images and the chart first.
+- k3s has no kitchen HelmRelease yet (that directory holds only the namespace, RBAC, and SOPS
+  secrets). The first promotion PR adds the HelmRelease pinned to an exact chart version; only
+  after it merges do pin-only bumps apply.
 
 - Work in each repo happens in its own session (the `NIK` project coordinates both); this session
   never edits, commits to, or pushes the infrastructure repo.
@@ -37,14 +43,15 @@ Follow it; do not restate it here.
 
 1. **Verify artifacts.** Confirm the `CI` run for the SHA succeeded on `main` and its images are
    published as described in [CI docs](../../../docs/ci.md#published-images); record each image
-   digest (`docker buildx imagetools inspect <image>`). Verify a release and a published chart
-   version only once release automation and `deploy/chart/` exist; otherwise report them as
-   unavailable and stop before promotion.
+   digest (`docker buildx imagetools inspect <image>`). Confirm a published chart version that
+   references those images. Until release automation and `deploy/chart/` exist, report the chart
+   release as unavailable and stop before promotion.
 2. **Promote.** Create a session in `dylanwhitetech/k3s-infrastructure` (`create_session`) whose
-   prompt links the promotion record and gives the verified digests, chart version, and source
-   SHA. That session bumps the pinned digest or tag on a branch and opens a PR in that repo,
-   following the skills above; it never pushes to `main`. Wait for its CI to pass and a human to
-   merge it. If a session cannot be created, report it.
+   prompt links the promotion record and gives the chart version, image digests (for evidence),
+   and source SHA. On a branch, that session either adds the first kitchen HelmRelease pinned to
+   that exact chart version or, once it exists, changes only that pin, then opens a PR following
+   the skills above; it never pushes to `main`. Wait for its CI to pass and a human to merge it.
+   If a session cannot be created, report it.
 3. **Verify the rollout** after merge and Flux reconciliation, read-only, only for resources that
    exist:
 
@@ -67,7 +74,8 @@ cause if unhealthy, and the code change needed.
 
 ## Check
 
-`pass` only when the promotion PR references verified digests (or the rollout checks show the
+`pass` only when the promotion PR changes only the exact chart version pin (or adds the first
+HelmRelease) for a published chart whose image digests were verified (or the rollout checks show the
 expected version healthy) and every unavailable prerequisite or unrun check is reported.
 
 ## References
