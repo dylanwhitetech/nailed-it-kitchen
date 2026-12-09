@@ -25,9 +25,12 @@ relying on a model name or rate.
    model the owner selected (the owner's default is Copilot Fusion Standard: automatic
    single-model selection for everyday work). Repository guidance cannot enforce runtime
    routing; if a session did not start on the baseline, report it instead of working around it.
-3. **Escalate only with a bounded reason.** Override the model or tier for a child only for
-   design, a lasting decision, or debugging that already failed on the baseline, and record in
-   the kickoff the reason and the stop condition (for example "diagnose X, then stop"). Do not
+3. **Escalate only with a bounded reason, at creation.** Tier selection applies to new children
+   only; leave running sessions' settings alone. For design, a lasting decision, or debugging
+   that already failed on the baseline, the coordinator may set `kickoff.model` at creation (for
+   example Fusion High or Max); `kickoff.auto_tier` applies only with `model: "auto"`, and
+   its values are the tier IDs the app lists, not display names. Record in the kickoff the
+   reason and the stop condition (for example "diagnose X, then stop"). Do not
    raise the tier "to be safe", and do not escalate mechanical work: use the scripts instead
    ([`recipe-import`](../recipe-import/SKILL.md), [`pr-status`](../pr-status/SKILL.md)).
 4. **Write a complete, standalone kickoff** with the verbatim request, issue links, the stop
