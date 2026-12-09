@@ -23,6 +23,7 @@ the test agent's commands. Procedures stay in their documented homes and are lin
    | `backend/**` | Compose `backend-checks` ([README step 5](../../../README.md#run--test-locally-docker)) or the native backend commands in [CI docs](../../../docs/ci.md#run-the-same-checks-locally) |
    | `frontend/**` | Compose `frontend-checks`, or native `npm run lint`, `npm test`, `npm run build` in `frontend/` |
    | `recipes/**` | Recipe validation and tests ([recipe format](../../../docs/recipe-format.md#validate-recipes-locally)) |
+   | `compose.yaml` | `docker compose --profile checks config --quiet`, then the stack with health endpoints (step 2) and both Compose check services ([README step 5](../../../README.md#run--test-locally-docker)) |
    | `Dockerfile`s | Multi-arch `docker buildx build` ([CI docs](../../../docs/ci.md#run-the-same-checks-locally)) |
    | `AGENTS.md`, `.github/**`, `guidance/**`, `docs/**` | `python scripts/check_agentic_structure.py` and the LF check below |
    | `scripts/check_agentic_structure.py` | Also `python -m unittest discover -s scripts -p 'test_check_agentic_structure.py'` |

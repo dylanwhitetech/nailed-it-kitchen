@@ -75,6 +75,20 @@ class CheckAgenticStructureTest(unittest.TestCase):
         self.assertNotIn("missing `## Check` section", errors)
         self.assertIn("consider adding `## Check`", " ".join(recommendations(self.root)))
 
+    def test_frontmatter_values_are_yaml_scalars(self):
+        self.write(".github/skills/demo/SKILL.md", "---\nname: demo # note\ndescription: 'It''s ok'\n---\n")
+        self.assertEqual(check(self.root), [])
+        for empty in ("# explain later", "null", "~", "''"):
+            self.write(".github/agents/a.agent.md", f"---\ndescription: {empty}\n---\n\nRole.\n")
+            self.assertIn("a.agent.md: frontmatter missing `description`", " ".join(check(self.root)))
+
+    def test_nested_instruction_files_are_checked(self):
+        self.write(".github/instructions/team/x.instructions.md", "[x](../../../docs/nope.md)\n")
+        self.assertIn(
+            ".github/instructions/team/x.instructions.md: link does not resolve: ../../../docs/nope.md",
+            check(self.root),
+        )
+
     def test_guidance_requires_status(self):
         self.write("guidance/0002-y.md", "# 0002\n\n## Context\n")
         self.assertEqual(check(self.root), ["guidance/0002-y.md: missing `## Status` value"])

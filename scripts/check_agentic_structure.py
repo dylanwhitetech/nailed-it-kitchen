@@ -53,16 +53,35 @@ def repo_entries(root: Path) -> set[str]:
     return {line.split("/", 1)[0] for line in listed.splitlines() if line}
 
 
+def yaml_scalar(raw: str) -> str:
+    """Return a plain or quoted YAML scalar's string value; null and empty values become ``""``."""
+    raw = raw.strip()
+    if raw[:1] in ("'", '"'):
+        quote = raw[0]
+        end = raw.find(quote, 1)
+        while quote == "'" and end != -1 and raw[end + 1 : end + 2] == "'":
+            end = raw.find(quote, end + 2)
+        value = raw[1:end] if end != -1 else raw[1:]
+        return value.replace("''", "'") if quote == "'" else value
+    if raw.startswith("#"):
+        return ""
+    value = re.split(r"\s+#", raw, maxsplit=1)[0].strip()
+    if value.lower() in ("null", "~"):
+        return ""
+    # Block scalars (``>`` or ``|``) carry their text on following lines; count them as present.
+    return value
+
+
 def split_frontmatter(text: str) -> tuple[dict[str, str], str]:
-    """Return top-level frontmatter keys with raw values, and the body after frontmatter."""
+    """Return top-level frontmatter keys with scalar values, and the body after frontmatter."""
     match = FRONTMATTER.match(text)
     if not match:
         return {}, text
     keys = {}
     for line in match.group(1).splitlines():
-        key = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
+        key = re.match(r"^([A-Za-z0-9_-]+):(?:\s+(.*))?$", line)
         if key:
-            keys[key.group(1)] = key.group(2).strip().strip("\"'")
+            keys[key.group(1)] = yaml_scalar(key.group(2) or "")
     return keys, text[match.end() :]
 
 
@@ -118,7 +137,7 @@ def check(root: Path) -> list[str]:
         if meta.get("name") and meta["name"] != skill.parent.name:
             problems.append((skill, f"name `{meta['name']}` does not match its folder"))
     scanned += sorted((github / "skills").glob("**/*.md"))
-    scanned += sorted((github / "instructions").glob("*.instructions.md"))
+    scanned += sorted((github / "instructions").glob("**/*.instructions.md"))
 
     guidance = root / "guidance"
     for record in sorted(guidance.glob("[0-9]*.md")):
