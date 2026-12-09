@@ -4,6 +4,8 @@
 Fails when:
 
 - ``AGENTS.md`` exceeds its line budget, or a custom agent body exceeds its budget;
+- a custom agent lacks ``name`` or ``description`` frontmatter, or its body holds numbered steps
+  or a fenced code block (procedures belong in skills, checks in scripts);
 - a skill lacks ``name``/``description`` frontmatter (``name`` must match its folder) or its
   ``Inputs``, ``Steps``, ``Output`` and ``Check`` sections;
 - a relative Markdown link, or a backticked repository path, in ``AGENTS.md``, agents, skills,
@@ -36,6 +38,7 @@ CODE = re.compile(r"`([^`\n]+)`")
 NOT_A_PATH = re.compile(r"[\s<>*{}$|:?=@,;()\[\]\"'\\]")
 FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.DOTALL)
 STATUS = re.compile(r"^##\s+Status\s*\n+\s*([^\s#].*)$", re.MULTILINE)
+PROCEDURE = re.compile(r"^[ \t]*(\d+[.)][ \t]|```|~~~)", re.MULTILINE)
 
 
 def repo_entries(root: Path) -> set[str]:
@@ -108,10 +111,15 @@ def check(root: Path) -> list[str]:
 
     for agent in sorted((github / "agents").glob("*.agent.md")):
         scanned.append(agent)
-        _, body = split_frontmatter(agent.read_text(encoding="utf-8"))
+        meta, body = split_frontmatter(agent.read_text(encoding="utf-8"))
+        for key in ("name", "description"):
+            if not meta.get(key):
+                problems.append((agent, f"frontmatter missing `{key}`"))
         lines = len(body.strip("\n").splitlines())
         if lines > AGENT_BODY_MAX_LINES:
             problems.append((agent, f"body is {lines} lines (max {AGENT_BODY_MAX_LINES})"))
+        if PROCEDURE.search(body):
+            problems.append((agent, "body holds numbered steps or a code block; move to a skill"))
 
     for skill in sorted((github / "skills").glob("*/SKILL.md")):
         meta, body = split_frontmatter(skill.read_text(encoding="utf-8"))

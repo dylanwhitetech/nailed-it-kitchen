@@ -21,6 +21,7 @@ Helm on k3s via GitOps). This file routes; it does not hold procedures. Read onl
 | --- | --- | --- |
 | Plan, implement, fix, document | `naileditkitchen-main` | `gh-issue-drafter`, `gh-pr-drafter` |
 | Test or verify a change (separate session) | `naileditkitchen-test` | `local-validate` |
+| Hand off, revise, or combine delegated work | `naileditkitchen-main` | `session-handoff` |
 | Run the stack locally for testing | `naileditkitchen-deploy` | `local-validate` |
 | Release or promote to production | `naileditkitchen-deploy` | `release-promote` |
 | Draft or update an issue | any | `gh-issue-drafter` |

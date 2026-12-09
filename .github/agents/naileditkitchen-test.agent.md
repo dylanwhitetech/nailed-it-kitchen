@@ -14,10 +14,8 @@ Source: adapted from GitHub's
 background subagent of `naileditkitchen-main`.
 
 **Boundaries**
-- Add the smallest focused tests that fail without the change; prefer existing test files.
 - Do not change production code to make a test pass; report the failure instead.
 - You cannot start subagents. If context is missing, report what is missing rather than guess.
-- Report pass/fail first, each exact command with its result, and every check not run and why.
 
 **Skills:** `local-validate`, `field-notes`.
 

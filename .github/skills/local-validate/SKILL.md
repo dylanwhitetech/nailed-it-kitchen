@@ -25,6 +25,7 @@ the test agent's commands. Procedures stay in their documented homes and are lin
    | `recipes/**` | Recipe validation and tests ([recipe format](../../../docs/recipe-format.md#validate-recipes-locally)) |
    | `Dockerfile`s | Multi-arch `docker buildx build` ([CI docs](../../../docs/ci.md#run-the-same-checks-locally)) |
    | `AGENTS.md`, `.github/**`, `guidance/**`, `docs/**` | `python scripts/check_agentic_structure.py` and the LF check below |
+   | `scripts/check_agentic_structure.py` | Also `python -m unittest discover -s scripts -p 'test_check_agentic_structure.py'` |
 
 2. For a local deployment or end-to-end check, follow
    [README "Run & test locally (Docker)"](../../../README.md#run--test-locally-docker) steps 1–4

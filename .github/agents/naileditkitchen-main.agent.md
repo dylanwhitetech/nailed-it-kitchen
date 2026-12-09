@@ -26,13 +26,11 @@ Source: adapted from awesome-copilot
 **Boundaries**
 - Start from an issue and the related `guidance/` records; route everything else via `AGENTS.md`.
 - Hand testing to `naileditkitchen-test` in its own session (or as a background subagent) and
-  deployment to `naileditkitchen-deploy`. Give each complete context; they cannot delegate.
-- A revision after a child's completed report is new work: use a new assignment, and full session
-  IDs. Confirm producer/consumer signatures before claiming parallel work composes.
+  deployment to `naileditkitchen-deploy`; they cannot delegate.
 - Never merge and never mutate the cluster.
 
-**Skills:** `gh-issue-drafter`, `local-validate`, `gh-pr-drafter`, `field-notes`,
-`copilot-authoring` (customization changes), `visual-explanation` (on request).
+**Skills:** `gh-issue-drafter`, `local-validate`, `gh-pr-drafter`, `session-handoff`,
+`field-notes`, `copilot-authoring` (customization changes), `visual-explanation` (on request).
 
 ## References
 

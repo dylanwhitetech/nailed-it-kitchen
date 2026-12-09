@@ -14,15 +14,17 @@ only what a task needs, and ends every step at a check.
 - `AGENTS.md` is a router under 80 lines: product line, layout, task routing table, and hard
   non-discoverable rules. Rules enforced by `.github/rulesets/main.json`, `.github/CODEOWNERS`, or CI
   get one line naming the enforcing file. `.github/copilot-instructions.md` points to it.
-- Three thin role agents (body under 40 lines; role, boundaries, skills):
+- Three thin role agents (body under 40 lines; only role, boundaries, and skills used):
   `naileditkitchen-main` (development), `naileditkitchen-test` (tests and verifies development
   changes, usually in a separate session), and `naileditkitchen-deploy` (local deployment for
   testing; production only through the GitOps promotion PR to `dylanwhitetech/k3s-infrastructure`).
-- Procedures live in skills written as contracts (`Inputs`, `Steps`, `Output`, `Check`), including
-  `local-validate` and `release-promote`; Git conventions live in `gh-pr-drafter`.
+- Procedures and checks are codified as skills or scripts, never as long-form text in agent files.
+  Procedures live in skills written as contracts (`Inputs`, `Steps`, `Output`, `Check`), including
+  `local-validate`, `release-promote`, and `session-handoff`; Git conventions live in `gh-pr-drafter`.
 - Path rules live in `.github/instructions/*.instructions.md`; the placement table lives in the
   `copilot-authoring` skill.
-- `scripts/check_agentic_structure.py` runs in CI and fails on size limits, missing skill contract
+- `scripts/check_agentic_structure.py` runs in CI and fails on size limits, agents without `name`
+  and `description` frontmatter or with numbered steps or code blocks, missing skill contract
   sections, guidance records without a Status, and unresolved paths.
 
 ## Consequences

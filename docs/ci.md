@@ -11,7 +11,7 @@ another push cannot cancel its pending image publication.
 | `Frontend` | PRs, `main` | `npm ci`, Oxlint (warnings fail), Vitest, then type check and production build. |
 | `Recipes` | PRs, `main` | Validates `recipes/*.yaml` against the plain recipe schema, runs the validator/fixture tests and Ruff. |
 | `Helm chart applicability` | PRs, `main` | **Not Helm validation.** Reports "not applicable" while `deploy/chart/` does not exist, and fails once it does until real chart checks replace it. |
-| `Agentic structure` | PRs, `main` | Runs `scripts/check_agentic_structure.py`: size limits for `AGENTS.md` and agents, skill contract sections, guidance Status, and resolvable paths. See [guidance 0022](../guidance/0022-icm-agentic-context-structure.md). |
+| `Agentic structure` | PRs, `main` | Unit-tests and runs `scripts/check_agentic_structure.py`: size limits for `AGENTS.md` and agents, agent `name`/`description` frontmatter and no numbered steps or code blocks in agent bodies, skill contract sections, guidance Status, and resolvable paths. See [guidance 0022](../guidance/0022-icm-agentic-context-structure.md). |
 | `Image build (api)`, `Image build (web)` | PRs | Buildx builds `linux/amd64` and `linux/arm64` images without pushing them. |
 | `Image publish (api)`, `Image publish (web)` | pushes to `main` | After the Backend, Frontend, Recipes and Helm chart checks pass, builds both platforms and pushes one tag per image. |
 
@@ -66,6 +66,7 @@ docker stop nik-test-pg
 (cd frontend && npm ci && npm run lint && npm test && npm run build)
 
 # Agentic structure
+python3 -m unittest discover -s scripts -p 'test_check_agentic_structure.py'
 python3 scripts/check_agentic_structure.py
 
 # Multi-arch images (a docker-container builder is needed for multi-platform builds)

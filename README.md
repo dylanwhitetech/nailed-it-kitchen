@@ -163,6 +163,7 @@ the Copilot CLI and the Copilot cloud agent on GitHub.
 | `.github/agents/naileditkitchen-deploy.agent.md` | Local deployment for testing; production releases via promotion PRs to k3s-infrastructure, with read-only rollout checks. |
 | `.github/skills/local-validate/` | Picks and runs the local checks for the changed paths, including Docker and Windows notes. |
 | `.github/skills/release-promote/` | Release and GitOps promotion steps, linking the k3s-infrastructure promotion contract. |
+| `.github/skills/session-handoff/` | Hands work to the test or deploy agent, sends revisions, and checks that parallel work composes. |
 | `.github/skills/gh-issue-drafter/` | Drafts from the target repo's actual issue form and reconciles labels, epics, dependencies, and Project fields. |
 | `.github/skills/gh-pr-drafter/` | Issue-prefixed branch/PR names, Conventional Commit messages, and the PR template. |
 | `.github/skills/visual-explanation/` | Explains a topic with a concise visual or focused, accessible HTML artifact. |
