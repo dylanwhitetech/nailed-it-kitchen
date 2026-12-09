@@ -110,6 +110,8 @@ helm template naileditkitchen deploy/chart/naileditkitchen --set api.image.tag=d
 
 ## Required checks
 
-The `main` ruleset requires checks to pass on an up-to-date branch, but its required-check list is
-empty until an owner adds them in repository settings (see
-[repository settings](repo-settings.md#required-ci-checks)).
+The `main` ruleset requires the pull request checks above, plus `dependency-review`, to pass on an
+up-to-date branch. `Image publish` is not required because it runs only on pushes to `main`. The
+list and the owner's apply command are in
+[repository settings](repo-settings.md#required-ci-checks). Renaming a required job breaks the
+requirement until the ruleset is updated.

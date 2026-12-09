@@ -12,8 +12,8 @@ Live settings last verified 2026-12-09; recheck GitHub before relying on them.
 - The active `main` ruleset blocks branch deletion and force pushes, requires up-to-date branches
   and review-thread resolution, and enforces the CodeQL alert rule. It currently requires no approvals,
   code-owner review, or named CI status checks. Copilot review on pushes and drafts is disabled.
-  [`.github/rulesets/main.json`](../.github/rulesets/main.json) mirrors the live ruleset as of
-  2026-12-09.
+  [`.github/rulesets/main.json`](../.github/rulesets/main.json) matches the live ruleset as of
+  2026-12-09 except for the required checks below, which the owner has not yet applied.
 - CodeQL default setup is configured: weekly schedule, default query suite, for Actions,
   JavaScript/TypeScript, and Python. GitHub last updated it on 2026-11-25. Its results feed the
   ruleset's CodeQL alert rule, which blocks high or higher security alerts and error alerts.
@@ -22,13 +22,25 @@ Live settings last verified 2026-12-09; recheck GitHub before relying on them.
 
 ## Required CI checks
 
-The `main` ruleset requires branches to be up to date, but its required status check list is
-empty, so no named CI check blocks a merge. The [CI checks](ci.md) and dependency review still run
-and report on pull requests; the active ruleset is the source of truth for which checks are
-required.
+The owner decided that `main` requires passing checks. `main.json` requires these GitHub Actions
+checks, all of which run on every pull request to `main` (see [CI checks](ci.md)): `Backend`,
+`Frontend`, `Recipes`, `Release tooling`, `Helm chart applicability`, `Agentic structure`,
+`Image build (api)`, `Image build (web)`, and `dependency-review`. CodeQL is enforced by the
+separate code scanning rule. Branches must also be up to date with `main`.
 
-Whether to make dependency review (or any CI check) required is an open owner choice. Until the
-owner decides, a failing check is visible on the PR but does not block merging.
+The live ruleset is the source of truth. Until the owner applies `main.json`, it requires no named
+checks. To apply it from the repository root (owner only; agents never change settings):
+
+```sh
+python -c "import json; d = json.load(open('.github/rulesets/main.json')); print(json.dumps({k: d[k] for k in ('name', 'target', 'enforcement', 'conditions', 'rules', 'bypass_actors')}))" | gh api -X PUT repos/dylanwhitetech/nailed-it-kitchen/rulesets/24599979 --input -
+```
+
+Then read it back with
+`gh api repos/dylanwhitetech/nailed-it-kitchen/rulesets/24599979 --jq '.rules[] | select(.type == "required_status_checks")'`
+and update the verified date above.
+
+Pull requests opened by the GitHub App (recipe submissions) and Dependabot run these checks
+normally. See [releases](releases.md#owner-settings-and-credentials) for the release PR.
 
 ## Automated dependency checks
 

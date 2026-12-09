@@ -37,7 +37,44 @@
       "parameters": {
         "strict_required_status_checks_policy": true,
         "do_not_enforce_on_create": true,
-        "required_status_checks": []
+        "required_status_checks": [
+          {
+            "context": "Backend",
+            "integration_id": 15368
+          },
+          {
+            "context": "Frontend",
+            "integration_id": 15368
+          },
+          {
+            "context": "Recipes",
+            "integration_id": 15368
+          },
+          {
+            "context": "Release tooling",
+            "integration_id": 15368
+          },
+          {
+            "context": "Helm chart applicability",
+            "integration_id": 15368
+          },
+          {
+            "context": "Agentic structure",
+            "integration_id": 15368
+          },
+          {
+            "context": "Image build (api)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Image build (web)",
+            "integration_id": 15368
+          },
+          {
+            "context": "dependency-review",
+            "integration_id": 15368
+          }
+        ]
       }
     },
     {
