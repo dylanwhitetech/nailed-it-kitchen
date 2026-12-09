@@ -15,6 +15,7 @@ Read only what the task needs.
 | `.github/skills/` | Reusable workflows, with scripts and references as needed |
 | `.github/instructions/` | Path-specific rules, loaded only for matching files |
 | `scripts/check_agentic_structure.py` | CI checks required structure and reports advisory recommendations |
+| `dylanwhitetech/k3s-infrastructure` (separate repo) | Input: published images and chart. Output: a promotion PR there; its merge deploys ([`release-promote`](.github/skills/release-promote/SKILL.md)) |
 
 ## Route by task
 

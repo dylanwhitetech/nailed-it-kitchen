@@ -11,6 +11,20 @@ The promotion contract has one home: the infrastructure repo's
 [app promotion record](https://github.com/dylanwhitetech/k3s-infrastructure/blob/main/guidance/0003-app-promotion-via-pinned-chart-prs.md).
 Follow it; do not restate it here.
 
+## Cross-repo relationship
+
+| Repo | Owns | Production effect |
+| --- | --- | --- |
+| `dylanwhitetech/nailed-it-kitchen` | App code, images (GHCR), chart, local deploys | None; publishing an image deploys nothing |
+| `dylanwhitetech/k3s-infrastructure` | Pinned image digests and chart versions Flux applies | Merging to its `main` is the production deploy |
+
+- Work in each repo happens in its own session (the `NIK` project coordinates both); this session
+  never edits, commits to, or pushes the infrastructure repo.
+- The infrastructure change is always a PR, never a push to its `main`. It follows that repo's
+  [`pr-cluster-safety-local`](https://github.com/dylanwhitetech/k3s-infrastructure/blob/main/.github/skills/pr-cluster-safety-local/SKILL.md)
+  skill and its `release-rollout` skill once merged there. A human merges it after its CI passes.
+- Local deploys stay in this repo (`local-validate`).
+
 ## Inputs
 
 - The `main` commit SHA (or release) to promote.
@@ -26,7 +40,9 @@ Follow it; do not restate it here.
    unavailable and stop before promotion.
 2. **Promote.** Create a session in `dylanwhitetech/k3s-infrastructure` (`create_session`) whose
    prompt links the promotion record and gives the verified digests, chart version, and source
-   SHA. That session opens the PR; a human merges it. If a session cannot be created, report it.
+   SHA. That session bumps the pinned digest or tag on a branch and opens a PR in that repo,
+   following the skills above; it never pushes to `main`. Wait for its CI to pass and a human to
+   merge it. If a session cannot be created, report it.
 3. **Verify the rollout** after merge and Flux reconciliation, read-only, only for resources that
    exist:
 
@@ -55,5 +71,6 @@ expected version healthy) and every unavailable prerequisite or unrun check is r
 ## References
 
 - Flux: https://fluxcd.io/flux/
+- k3s-infrastructure skills: https://github.com/dylanwhitetech/k3s-infrastructure/tree/main/.github/skills
 - CloudNativePG: https://cloudnative-pg.io/documentation/current/
 - About agent skills: https://docs.github.com/en/copilot/concepts/agents/about-agent-skills

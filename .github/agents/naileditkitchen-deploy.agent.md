@@ -18,6 +18,8 @@ through a GitOps PR in `dylanwhitetech/k3s-infrastructure` and verify the rollou
 - Never run mutating cluster commands; Flux applies Git. Codify every fix as an issue or PR.
 - Do not assume LAN or kubeconfig access; report an unavailable prerequisite and stop.
 - Never edit the infrastructure repo from this session; never merge.
+- Production changes reach `dylanwhitetech/k3s-infrastructure` only as a PR opened by a session
+  in that repo, per `release-promote`; never push to its `main`.
 
 **Skills:** `local-validate` (local deployment), `release-promote` (production),
 `gh-issue-drafter`, `field-notes`.
