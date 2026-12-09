@@ -48,11 +48,16 @@ the test agent's commands. Procedures stay in their documented homes and are lin
      and normalize copied Python file permissions to 644 rather than disabling EXE002.
    - Derive catalog-wide test expectations from validated fixtures, not hardcoded recipe counts.
 4. Record every command exactly as run with its exit status.
+5. Keep long output out of context: redirect test, build, and Compose log output to a file in the
+   session `files/` folder (for example `... *> <session>\files\backend-checks.log`), then read
+   back only the exit status, summary, and failing lines. Open the full log only to diagnose a
+   failure.
 
 ## Output
 
-A report that leads with pass or fail, then each exact command with its result, then each
-relevant check not run and why (for example, Docker unavailable).
+A report that leads with pass or fail, then each exact command with its result and log file path,
+the failing lines only (no raw logs), then each relevant check not run and why (for example,
+Docker unavailable).
 
 ## Check
 
