@@ -22,7 +22,14 @@ the same issue form, labels, milestones, or Project fields.
   rather than replacing the full body. Read back every write and stop if the saved body or metadata
   differs from the intended result.
 
-## Choose the right form
+## Inputs
+
+- The requested work and its target repository.
+- That repository's issue forms, labels, milestones, open/closed issues, and Project fields.
+
+## Steps
+
+### Choose the right form
 
 1. Search open and closed issues for duplicates in the target repository:
    `gh issue list --repo OWNER/REPO --state all --search "keywords"`.
@@ -48,9 +55,9 @@ do not call a mixed task fully `Copilot-ready? yes` while a human gate remains. 
 templates within a product issue, follow the `copilot-authoring` skill and preserve the product issue's own
 acceptance criteria.
 
-## Draft and validate
+### Draft and validate
 
-1. Draft the form's exact required sections. Lead the body's first section with the outcome per the Minto output structure in `AGENTS.md`, preserving the form's exact headings.
+1. Draft the form's exact required sections. Lead the body's first section with the outcome per the outcome-first rule in `AGENTS.md`, preserving the form's exact headings.
    For roadmap/epic issues preserve the navigation list and
    exit criteria, but describe phase and legacy `[Sxx]` identifiers as navigation only; execution
    order comes from actual prerequisites. Beta has one delivery epic; Post-beta tasks are not
@@ -101,8 +108,18 @@ acceptance criteria.
    unrelated text and metadata, re-read just before the write, stop if the latest version differs
    from the version reviewed, and read back the saved issue, labels, milestone, native relations,
    and Project fields. Never retry a conflict by overwriting it.
-7. Report the outcome first, then the issue URL, selected form, labels/milestone/phase, native relationship results, Project
-   Phase/Sequence/Status, and any human gate. For a draft-only request, stop before all write calls.
+7. For a draft-only request, stop before all write calls.
+
+## Output
+
+Outcome first, then the issue URL, selected form, labels/milestone/phase, native relationship
+results, Project Phase/Sequence/Status, and any human gate.
+
+## Check
+
+Read back the saved issue: body matches the intended text with every required form heading,
+labels and milestone exist and match, every textual `Blocked by`/parent link has its native
+relationship (or a reported human gate), and Project fields match.
 
 ## Dry-run cases (never create these as test issues)
 
@@ -124,6 +141,7 @@ acceptance criteria.
 - Verify milestone membership via the issues endpoint, not `open_issues` counters.
 - Fully qualify every cross-repo reference as `owner/repo#N`, including in grouped lists.
 - In PowerShell compare `updatedAt` as a string via `--jq .updatedAt` (`ConvertFrom-Json` makes it a DateTime).
+- `gh issue view --json` has no `locked`; use `gh api repos/OWNER/REPO/issues/N --jq .locked`.
 
 ```sh
 gh issue list --repo OWNER/REPO --state all --search "keywords"

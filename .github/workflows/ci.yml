@@ -171,7 +171,7 @@ jobs:
           helm install cnpg cloudnative-pg --repo https://cloudnative-pg.github.io/charts \
             --version "$CNPG_CHART_VERSION" --kube-context kind-nik-chart \
             --namespace cnpg-system --create-namespace --wait --timeout 5m
-      - name: Fresh install, upgrade and backup smoke test
+      - name: Fresh install, upgrade, backup and rollback smoke test
         env:
           KUBECONFIG: ${{ runner.temp }}/kind.kubeconfig
           KUBE_CONTEXT: kind-nik-chart
@@ -180,6 +180,20 @@ jobs:
           FIRST_TAG: smoke-1
           SECOND_TAG: smoke-2
         run: bash deploy/chart/smoke-test.sh
+
+  agentic-structure:
+    name: Agentic structure
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the structure checker
+        run: python3 -m unittest discover -s scripts -p 'test_check_agentic_structure.py'
+      - name: Check AGENTS.md, agents, skills, instructions and guidance
+        run: python3 scripts/check_agentic_structure.py
+
   image-build:
     name: Image build (${{ matrix.component }})
     if: github.event_name == 'pull_request'

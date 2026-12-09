@@ -12,9 +12,9 @@ guidance record.
 Source: original to this baseline; the reflect-then-curate loop is a
 lightweight adaptation of the ACE paper's reflector and curator roles.
 
-## Triggers
+## Inputs
 
-Write one note when any of these happen:
+One of these triggers, with its evidence:
 
 - An agent or skill was wrong or blocked and a fix was found.
 - The same tool or command was retried with changes before it worked.
@@ -24,20 +24,17 @@ Write one note when any of these happen:
 Do not write notes for routine success, expected failures that the workflow
 already handles, or speculation without evidence.
 
-## Location
+## Steps
 
-Write only to the current session's files folder:
+1. Write only to the current session's files folder:
 
 ```text
 <session-state>/<session-id>/files/field-notes/YYYYMMDD-HHMM-<slug>.md
 ```
 
-Use the session artifacts/files directory provided by the runtime. Never write
-field notes inside the repository checkout, and never commit them.
-
-## Format
-
-Use exactly these fields, one note per file:
+   Use the session artifacts/files directory provided by the runtime. Never write
+   field notes inside the repository checkout, and never commit them.
+2. Use exactly these fields, one note per file:
 
 ```text
 repo: owner/name
@@ -50,7 +47,7 @@ evidence: commands, errors, PR/issue links
 status: new
 ```
 
-## Rules
+3. Apply these rules:
 
 - `owner` is the file to add or change (for example
   `.github/agents/<name>.agent.md`, `.github/skills/<name>/SKILL.md`,
@@ -61,6 +58,15 @@ status: new
   secrets, tokens, personal data, and private host data from the note.
 - Leave `status: new`. The curator sets `status: curated <date> <PR>` after
   verifying a draft PR. Until then, the note remains pending.
+
+## Output
+
+One note file per lesson in the session's `files/field-notes/` folder.
+
+## Check
+
+Every field is present, `owner` names an existing file, `status` is `new`, the note holds
+no secrets or personal data, and nothing was written inside the repository.
 
 ## References
 

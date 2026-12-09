@@ -8,7 +8,11 @@ description: "Use when a user asks to 'show me' or requests a visual explanation
 Make the question easier to understand, not a complete design document. Keep commentary brief
 and put it beside the relevant visual.
 
-## Workflow
+## Inputs
+
+The user's question and the evidence for it (files, diffs, conversation context).
+
+## Steps
 
 1. Identify the point to explain, intended audience, and available evidence. Inspect relevant
    files or conversation context when needed. If the topic or a consequential detail is unclear,
@@ -26,7 +30,7 @@ and put it beside the relevant visual.
    placeholders, unknowns, and illustrative pseudocode clearly. Never invent repository paths,
    code, data, or behavior and present them as fact. Never include secrets, personal information,
    private host details, or other sensitive material in the visual or preview.
-4. Check the visual against the evidence: ordering, connections, labels, and any diff context
+4. Validate the visual against the evidence (see Check): ordering, connections, labels, and any diff context
    must be accurate. Keep it legible and avoid irrelevant details. Say what could not be verified.
 
 ## HTML artifacts and preview
@@ -48,11 +52,16 @@ and put it beside the relevant visual.
 - Check the artifact's contents and, if preview is available, check rendering and usability at
   narrow and wide widths. Report what was actually checked; never claim an unperformed preview.
 
-## Response
+## Output
 
 Provide the visual and a brief explanation of its main point. For an HTML artifact, provide its
 path, text equivalent, preview instructions or limitation, and validation status. Identify any
 assumptions or gaps that affect interpretation.
+
+## Check
+
+Ordering, connections, labels, and diff context match the evidence; nothing is invented or
+sensitive; any HTML artifact was checked as described above, and unverified points are stated.
 
 ## References
 
