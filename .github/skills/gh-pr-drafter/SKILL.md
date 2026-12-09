@@ -57,9 +57,10 @@ template and server-generated names and never covers code, configuration, or wor
 6. To verify review threads, query GraphQL `id`, `isResolved`, `comments{nodes{databaseId body}}`
    (`inReplyTo` does not exist).
 7. To edit an existing PR body, re-read the live body and the repo template first (especially after
-   context compaction; never reconstruct from memory). With `update_pull_request`, a title or body
-   is required, and its returned `base_sha` guards a follow-up edit; retry a conflict with the
-   returned current content. Afterwards read back the live body and verify newlines and content. In
+   context compaction; never reconstruct from memory). Edit with `gh pr edit N --body-file <file>`
+   right after the read; the edit is not atomic, so if the body changed since you read it, re-read
+   and reconcile instead of overwriting. Afterwards read back the live body and verify newlines and
+   content. In
    PowerShell never cast `gh ... --jq .body` output (a line array) to a string, which flattens the
    body to one line; read the JSON object's `.body` instead, e.g.
    `(gh api repos/<repo>/pulls/N | ConvertFrom-Json).body`.

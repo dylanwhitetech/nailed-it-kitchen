@@ -36,7 +36,8 @@ the test agent's commands. Procedures stay in their documented homes and are lin
    - Check touched files are LF in the working tree (`git ls-files --eol` must show `w/lf`; the
      index alone is not enough), including after a merge from `main`; normalize, then re-validate.
    - In PowerShell, quote `^{tree}`/`^{commit}`, and commit multi-line messages with
-     `git commit -F <temp-file>`, not `-F -`.
+     `git commit -F <temp-file>`, not `-F -`. Write LF files with the edit tool or Python, not
+     `Set-Content -NoNewline` (may be unavailable in Windows PowerShell).
    - Run venv tools as `& .\.venv\Scripts\python ...` from the active checkout with
      `backend/requirements-dev.txt` installed, never global Python.
    - Syntax-check the Compose nginx config alone with
