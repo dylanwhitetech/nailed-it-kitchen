@@ -33,8 +33,11 @@ the test agent's commands. Procedures stay in their documented homes and are lin
    and confirm both health endpoints return `{"status":"ok"}`. Stop with step 6 unless asked to
    reset; step 7 deletes local data.
 3. Windows and environment notes:
-   - Confirm touched text files are LF in the working tree (`git ls-files --eol <files>` shows
-     `w/lf`) before validating.
+   - Check touched files are LF in the working tree (`git ls-files --eol` must show `w/lf`; the
+     index alone is not enough), including after a merge from `main`; normalize, then re-validate.
+   - In PowerShell, quote `^{tree}`/`^{commit}`, and commit multi-line messages with
+     `git commit -F <temp-file>`, not `-F -`. Write LF files with the edit tool or Python, not
+     `Set-Content -NoNewline` (may be unavailable in Windows PowerShell).
    - Run venv tools as `& .\.venv\Scripts\python ...` from the active checkout with
      `backend/requirements-dev.txt` installed, never global Python.
    - Syntax-check the Compose nginx config alone with
@@ -45,11 +48,16 @@ the test agent's commands. Procedures stay in their documented homes and are lin
      and normalize copied Python file permissions to 644 rather than disabling EXE002.
    - Derive catalog-wide test expectations from validated fixtures, not hardcoded recipe counts.
 4. Record every command exactly as run with its exit status.
+5. Keep long output out of context: redirect test, build, and Compose log output to a file in the
+   session `files/` folder (for example `... *> <session>\files\backend-checks.log`), then read
+   back only the exit status, summary, and failing lines. Open the full log only to diagnose a
+   failure.
 
 ## Output
 
-A report that leads with pass or fail, then each exact command with its result, then each
-relevant check not run and why (for example, Docker unavailable).
+A report that leads with pass or fail, then each exact command with its result and log file path,
+the failing lines only (no raw logs), then each relevant check not run and why (for example,
+Docker unavailable).
 
 ## Check
 
