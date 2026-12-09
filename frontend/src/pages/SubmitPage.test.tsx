@@ -96,6 +96,55 @@ describe("SubmitPage", () => {
     expect(screen.queryByRole("heading", { name: "3. Review and submit" })).not.toBeInTheDocument();
   });
 
+  it("discards a confirmed draft when a new preview fails", async () => {
+    const fetchMock = stubApi(() => new Response(null, { status: 500 }));
+    const user = await previewRecipe(VALID);
+    await readyToSubmit(user);
+    expect(screen.getByRole("button", { name: "Submit recipe" })).toBeEnabled();
+
+    const pasteBox = screen.getByLabelText("Your filled-in recipe");
+    await user.clear(pasteBox);
+    await user.paste("Toast\n\nIngredients\n- bread");
+    await user.click(screen.getByRole("button", { name: "Preview recipe" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Instructions");
+    expect(screen.queryByRole("button", { name: "Submit recipe" })).not.toBeInTheDocument();
+
+    await user.clear(pasteBox);
+    await user.paste(VALID);
+    await user.click(screen.getByRole("button", { name: "Preview recipe" }));
+    expect(screen.getByRole("checkbox", { name: /my recipe will be public/ })).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Submit recipe" })).toBeDisabled();
+    expect(fetchMock.mock.calls.filter(([path]) => path === "/api/submissions")).toHaveLength(0);
+  });
+
+  it("offers a retry when the security check cannot load", async () => {
+    delete window.turnstile;
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    stubApi(() => new Response(null, { status: 500 }));
+    const user = await previewRecipe(VALID);
+    const script = document.head.querySelector<HTMLScriptElement>('script[src*="challenges.cloudflare.com"]');
+    expect(script).not.toBeNull();
+    await act(async () => {
+      script?.dispatchEvent(new Event("error"));
+    });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("The security check could not load");
+    window.turnstile = {
+      render: (_container, options) => {
+        turnstile = options;
+        return "widget-retry";
+      },
+      remove: () => undefined,
+    };
+    await user.click(screen.getByRole("button", { name: "Retry security check" }));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Title")).toHaveValue("Toast");
+    await readyToSubmit(user);
+    expect(screen.getByRole("button", { name: "Submit recipe" })).toBeEnabled();
+  });
+
   it("shows hostile text literally and blocks it until edited", async () => {
     stubApi(() => new Response(null, { status: 500 }));
     const user = await previewRecipe(PASTED);
@@ -128,15 +177,32 @@ describe("SubmitPage", () => {
     const submit = screen.getByRole("button", { name: "Submit recipe" });
     await user.click(submit);
     await user.click(screen.getByRole("button", { name: "Submitting…" }));
+    expect(screen.getByLabelText("Title")).toBeDisabled();
+    expect(screen.getByLabelText("Your filled-in recipe")).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Preview recipe" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: /my recipe will be public/ })).toBeDisabled();
     expect(fetchMock.mock.calls.filter(([path]) => path === "/api/submissions")).toHaveLength(1);
     const body = JSON.parse(String(fetchMock.mock.calls.at(-1)?.[1]?.body));
     expect(body).toEqual({
-      recipe: { title: "Toast", source: "Grandma", ingredients: ["2 slices bread"], instructions: ["Toast the bread."] },
+      recipe: {
+        title: "Toast",
+        source: "Grandma",
+        ingredients: ["2 slices bread"],
+        instructions: ["Toast the bread."],
+      },
       turnstile_token: "token-1",
     });
 
     await act(async () =>
-      release(Response.json({ status: "submitted", pull_request_url: "https://github.com/o/r/pull/7" }, { status: 201 })),
+      release(
+        Response.json(
+          {
+            status: "submitted",
+            pull_request_url: "https://github.com/o/r/pull/7",
+          },
+          { status: 201 },
+        ),
+      ),
     );
     expect(screen.getByRole("status")).toHaveTextContent("your recipe was submitted");
     expect(screen.getByRole("link", { name: "View the pull request on GitHub" })).toHaveAttribute(
@@ -169,7 +235,13 @@ describe("SubmitPage", () => {
   it("shows server field errors", async () => {
     stubApi(() =>
       Response.json(
-        { detail: { code: "invalid_recipe", message: "Check the recipe.", errors: ["recipe.title: too long"] } },
+        {
+          detail: {
+            code: "invalid_recipe",
+            message: "Check the recipe.",
+            errors: ["recipe.title: too long"],
+          },
+        },
         { status: 422 },
       ),
     );

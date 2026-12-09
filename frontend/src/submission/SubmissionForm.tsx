@@ -42,6 +42,7 @@ export function SubmissionForm({ siteKey }: SubmissionFormProps) {
   const [confirmed, setConfirmed] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [widgetKey, setWidgetKey] = useState(0);
+  const [widgetFailed, setWidgetFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SubmissionResult | null>(null);
   const inFlight = useRef(false);
@@ -63,10 +64,21 @@ export function SubmissionForm({ siteKey }: SubmissionFormProps) {
     }
   };
 
+  const resetChallenge = () => {
+    setToken(null);
+    setWidgetFailed(false);
+    setWidgetKey((key) => key + 1);
+  };
+
   const preview = () => {
     const parsed = parsePasteTemplate(pasted);
     if (!parsed.ok) {
+      // Never leave an older, already-confirmed draft submittable after a failed preview.
       setParseErrors(parsed.errors);
+      setDraft(null);
+      setConfirmed(false);
+      setResult(null);
+      resetChallenge();
       return;
     }
     setParseErrors([]);
@@ -94,8 +106,7 @@ export function SubmissionForm({ siteKey }: SubmissionFormProps) {
       inFlight.current = false;
       setSubmitting(false);
       // Turnstile tokens are single-use: always start a fresh challenge after an attempt.
-      setToken(null);
-      setWidgetKey((key) => key + 1);
+      resetChallenge();
     }
   };
 
@@ -151,8 +162,14 @@ export function SubmissionForm({ siteKey }: SubmissionFormProps) {
           value={pasted}
           onChange={(event) => setPasted(event.target.value)}
           spellCheck
+          disabled={submitting}
         />
-        <button type="button" className="submission-button" onClick={preview} disabled={pasted.trim() === ""}>
+        <button
+          type="button"
+          className="submission-button"
+          onClick={preview}
+          disabled={submitting || pasted.trim() === ""}
+        >
           Preview recipe
         </button>
         {parseErrors.length > 0 && (
@@ -173,7 +190,7 @@ export function SubmissionForm({ siteKey }: SubmissionFormProps) {
             3. Review and submit
           </h2>
           <div className="submission-review">
-            <fieldset className="submission-fields">
+            <fieldset className="submission-fields" disabled={submitting}>
               <legend>Edit the recipe</legend>
               {fields.map((field) => (
                 <div className="submission-field" key={field.name}>
@@ -254,11 +271,30 @@ export function SubmissionForm({ siteKey }: SubmissionFormProps) {
             reviewer decides whether it is added. Do not include personal details.
           </p>
           <label className="submission-confirm">
-            <input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />I
-            understand my recipe will be public and I have the right to share it.
+            <input
+              type="checkbox"
+              checked={confirmed}
+              disabled={submitting}
+              onChange={(event) => setConfirmed(event.target.checked)}
+            />
+            I understand my recipe will be public and I have the right to share it.
           </label>
-          <TurnstileWidget key={widgetKey} siteKey={siteKey} onToken={setToken} />
-          {token === null && <p className="submission-hint">Complete the security check to submit.</p>}
+          <TurnstileWidget
+            key={widgetKey}
+            siteKey={siteKey}
+            onToken={setToken}
+            onLoadError={() => setWidgetFailed(true)}
+          />
+          {widgetFailed ? (
+            <div className="submission-result submission-result--error" role="alert">
+              <p>The security check could not load. Your recipe is still here.</p>
+              <button type="button" className="submission-button" onClick={resetChallenge}>
+                Retry security check
+              </button>
+            </div>
+          ) : (
+            token === null && <p className="submission-hint">Complete the security check to submit.</p>
+          )}
           <button
             type="button"
             className="submission-button submission-button--primary"

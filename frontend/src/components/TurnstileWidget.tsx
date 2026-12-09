@@ -49,17 +49,21 @@ interface TurnstileWidgetProps {
    * Submit only with a non-null token and reset the widget (remount it) after each attempt.
    */
   onToken: (token: string | null) => void;
+  /** Called when the Turnstile script cannot load; remount the widget to retry. */
+  onLoadError?: () => void;
 }
 
 /**
  * Renders a Cloudflare Turnstile challenge. The token proves nothing on its own:
  * the server verifies it and fails closed.
  */
-export function TurnstileWidget({ siteKey, onToken }: TurnstileWidgetProps) {
+export function TurnstileWidget({ siteKey, onToken, onLoadError }: TurnstileWidgetProps) {
   const container = useRef<HTMLDivElement>(null);
   const onTokenRef = useRef(onToken);
+  const onLoadErrorRef = useRef(onLoadError);
   useEffect(() => {
     onTokenRef.current = onToken;
+    onLoadErrorRef.current = onLoadError;
   });
 
   useEffect(() => {
@@ -81,6 +85,7 @@ export function TurnstileWidget({ siteKey, onToken }: TurnstileWidgetProps) {
         if (cancelled) return;
         console.error("Turnstile failed to load", error);
         onTokenRef.current(null);
+        onLoadErrorRef.current?.();
       });
     return () => {
       cancelled = true;
