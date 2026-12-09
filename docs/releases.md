@@ -144,10 +144,14 @@ These are owner-controlled; the workflow never changes them.
 
 - **Actions can create pull requests:** release-please needs repository setting *Settings →
   Actions → General → Allow GitHub Actions to create and approve pull requests* enabled. Approval
-  is not used; CODEOWNERS review is still required.
-- **Release PR checks:** pull requests opened with the workflow token do not start other
-  workflows, so `CI` does not run on the release PR automatically. Close and reopen it (or push a
-  commit to it) so required checks run before merging.
+  is not used; a human still reviews and merges the release PR. See
+  [repository settings](repo-settings.md) for what the `main` ruleset requires.
+- **Release PR checks:** the release PR is opened and updated with the workflow token. GitHub does
+  not guarantee that this starts other workflows. The `0.1.0` release PR did get CI, but if the
+  required checks show as *Expected* or never start, close and reopen the release PR yourself so
+  CI runs under your account. Admin bypass is a last resort, only if reopening does not start CI.
+  Switching release-please to a GitHub App token
+  would need a new App private key stored as an Actions secret, so it is not used.
 - **`INFRA_PR_TOKEN`:** a repository secret, referenced only by name. It is a fine-grained token
   limited to `dylanwhitetech/k3s-infrastructure` with contents and pull requests read/write; it is
   used only by the promotion job and never printed.

@@ -37,19 +37,56 @@
       "parameters": {
         "strict_required_status_checks_policy": true,
         "do_not_enforce_on_create": true,
-        "required_status_checks": []
+        "required_status_checks": [
+          {
+            "context": "Backend",
+            "integration_id": 15368
+          },
+          {
+            "context": "Frontend",
+            "integration_id": 15368
+          },
+          {
+            "context": "Recipes",
+            "integration_id": 15368
+          },
+          {
+            "context": "Release tooling",
+            "integration_id": 15368
+          },
+          {
+            "context": "Helm chart applicability",
+            "integration_id": 15368
+          },
+          {
+            "context": "Agentic structure",
+            "integration_id": 15368
+          },
+          {
+            "context": "Image build (api)",
+            "integration_id": 15368
+          },
+          {
+            "context": "Image build (web)",
+            "integration_id": 15368
+          },
+          {
+            "context": "dependency-review",
+            "integration_id": 15368
+          }
+        ]
       }
     },
     {
       "type": "pull_request",
       "parameters": {
-        "required_approving_review_count": 1,
+        "required_approving_review_count": 0,
         "dismiss_stale_reviews_on_push": true,
         "required_reviewers": [],
-        "require_code_owner_review": true,
+        "require_code_owner_review": false,
         "require_last_push_approval": false,
-        "required_review_thread_resolution": false,
-        "require_extra_approval_for_unattributed_changes": true,
+        "required_review_thread_resolution": true,
+        "require_extra_approval_for_unattributed_changes": false,
         "allowed_merge_methods": [
           "squash",
           "rebase"
@@ -66,7 +103,7 @@
   ],
   "node_id": "RRS_lACqUmVwb3NpdG9yec5T5GAXzgF3Xas",
   "created_at": "2026-10-06T10:56:18.059-07:00",
-  "updated_at": "2026-10-06T11:59:06.285-07:00",
+  "updated_at": "2026-11-24T16:33:08.118-08:00",
   "bypass_actors": [
     {
       "actor_id": 5,
