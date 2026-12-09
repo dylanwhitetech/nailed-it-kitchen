@@ -14,8 +14,8 @@ they can be considered complete.
 | Issue creation | Collaborators only | Applied; verified via GraphQL `issueCreationPolicy=COLLABORATORS_ONLY` |
 | Pull-request creation | Collaborators only | Applied and read back via `pull_request_creation_policy` |
 | Interaction limits | Collaborators only, six months | Applied; expires 2027-04-06 |
-| `main` ruleset | Active, targets `refs/heads/main` only | Applied; exported to [`.github/rulesets/main.json`](../.github/rulesets/main.json) |
-| Pull requests | Require one approval, CODEOWNERS review, and dismiss stale approvals on new pushes | Applied |
+| `main` ruleset | Active, targets `refs/heads/main` only | Applied; [the earlier export](../.github/rulesets/main.json) predates the current review settings |
+| Pull requests | Require review-thread resolution and dismiss stale approvals on new pushes; no required approval count or code-owner approval | Live rule verified 2026-12-08 |
 | Branch safety | Block force pushes and deletion | Applied |
 | Copilot code review | `review_on_push=false`; `review_draft_pull_requests=false` (skip new-push and draft reviews; automatic reviews run on PR open/ready) | Active ruleset verified |
 | Dependabot | Vulnerability alerts enabled | Applied |
@@ -32,9 +32,8 @@ it does not start one. GitHub added Python and JavaScript/TypeScript automatical
 that code landed; the code-scanning analyses API shows `main` analyses for
 `/language:python`, `/language:javascript-typescript` and `/language:actions` at
 2026-11-25 05:57 UTC, each with zero results.
-The bypass preserves the repository owner's break-glass access. `CODEOWNERS` names
-`@dylanwhitetech` and `@ArthurW2`; both have repository write access, so both remain
-eligible to review. No required CI status checks are configured yet; the ruleset's
+The bypass preserves the repository owner's break-glass access.
+No required CI status checks are configured yet; the ruleset's
 required-status-check list stays empty until an owner applies the
 [required CI checks](#required-ci-checks) below.
 
@@ -73,6 +72,17 @@ document's initial set date and the workflow's `initial_set_date`; existing late
 closure dates still take precedence. Reopen a mistakenly closed reminder until
 renewal is complete. Missed checks recover on the next run without skipping an
 overdue reminder.
+
+## Pull request review requests
+
+[`CODEOWNERS`](../.github/CODEOWNERS) lists `@dylanwhitetech` as the default reviewer.
+GitHub uses the PR's base branch to request code-owner reviews when a PR is opened
+or marked ready. Arthur keeps write access and can be requested manually when needed.
+
+Review requests are separate from personal GitHub subscriptions. To stop routine
+activity emails while keeping direct mentions, use **Watch > Participating and @mentions**
+on the repository and unsubscribe from individual PRs that still send updates.
+See [GitHub's subscription guide](https://docs.github.com/en/subscriptions-and-notifications/how-tos/managing-subscriptions-for-activity-on-github/managing-your-subscriptions).
 
 ## Required CI checks
 
