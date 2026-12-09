@@ -22,7 +22,9 @@ Follow it; do not restate it here.
   never edits, commits to, or pushes the infrastructure repo.
 - The infrastructure change is always a PR, never a push to its `main`. It follows that repo's
   [`pr-cluster-safety-local`](https://github.com/dylanwhitetech/k3s-infrastructure/blob/main/.github/skills/pr-cluster-safety-local/SKILL.md)
-  skill and its `release-rollout` skill once merged there. A human merges it after its CI passes.
+  and [`release-rollout`](https://github.com/dylanwhitetech/k3s-infrastructure/blob/main/.github/skills/release-rollout/SKILL.md)
+  skills (`release-rollout` is pending on that repo's `dylanwhitetech-k3s-icm-agentic-simplification`
+  branch until it merges). A human merges it after its CI passes.
 - Local deploys stay in this repo (`local-validate`).
 
 ## Inputs
@@ -72,5 +74,7 @@ expected version healthy) and every unavailable prerequisite or unrun check is r
 
 - Flux: https://fluxcd.io/flux/
 - k3s-infrastructure skills: https://github.com/dylanwhitetech/k3s-infrastructure/tree/main/.github/skills
+- k3s `pr-cluster-safety-local`: https://github.com/dylanwhitetech/k3s-infrastructure/blob/main/.github/skills/pr-cluster-safety-local/SKILL.md
+- k3s `release-rollout`: https://github.com/dylanwhitetech/k3s-infrastructure/blob/main/.github/skills/release-rollout/SKILL.md
 - CloudNativePG: https://cloudnative-pg.io/documentation/current/
 - About agent skills: https://docs.github.com/en/copilot/concepts/agents/about-agent-skills
