@@ -141,6 +141,7 @@ relationship (or a reported human gate), and Project fields match.
 - Verify milestone membership via the issues endpoint, not `open_issues` counters.
 - Fully qualify every cross-repo reference as `owner/repo#N`, including in grouped lists.
 - In PowerShell compare `updatedAt` as a string via `--jq .updatedAt` (`ConvertFrom-Json` makes it a DateTime).
+- To remove a blocked-by dependency, put the blocker's database ID (not its number) in the DELETE URL path; an `issue_id` request body returns HTTP 404. Read `blocked_by` back afterward to confirm.
 - `gh issue view --json` has no `locked`; use `gh api repos/OWNER/REPO/issues/N --jq .locked`.
 
 ```sh
@@ -150,6 +151,7 @@ gh api "repos/OWNER/REPO/milestones?state=all" --jq '.[].title'
 gh issue create --repo OWNER/REPO --title "Title" --body-file body.md --label "type:feature" --label "area:frontend"
 gh issue edit NUMBER --repo OWNER/REPO --body-file body.md
 gh api repos/OWNER/REPO/issues/NUMBER/dependencies/blocked_by
+gh api --method DELETE repos/OWNER/REPO/issues/NUMBER/dependencies/blocked_by/BLOCKER_ISSUE_ID
 gh api repos/OWNER/REPO/issues/NUMBER/dependencies/blocking
 gh api repos/OWNER/REPO/issues/PARENT/sub_issues
 gh project item-add PROJECT_NUMBER --owner OWNER --url ISSUE_URL
