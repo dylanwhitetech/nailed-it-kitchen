@@ -52,6 +52,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # PostgreSQL major upgrades require a local data migration plan.
+    ignore:
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
     groups:
       docker-compose-minor-patch:
         update-types:

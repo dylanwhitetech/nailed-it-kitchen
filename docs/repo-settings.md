@@ -48,7 +48,8 @@ see [releases](releases.md#owner-settings-and-credentials).
 ## Automated dependency checks
 
 - [Dependabot](../.github/dependabot.yml) checks pip, npm, GitHub Actions, Docker and Docker Compose
-  weekly. Minor and patch updates are grouped per ecosystem; major updates get separate PRs.
+  weekly. Minor and patch updates are grouped per ecosystem. Major updates get separate PRs
+  except for the Compose `postgres` image, whose major upgrades are planned manually.
   Version updates are separate from Dependabot security updates, which are disabled.
 - [Dependency review](../.github/workflows/dependency-review.yml) fails PRs to `main` that introduce
   high or critical vulnerabilities in runtime, development or unknown dependency scopes.

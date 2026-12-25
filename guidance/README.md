@@ -67,6 +67,7 @@ What did we choose?
 | [0023-recipe-sync-without-release.md](0023-recipe-sync-without-release.md) | Reviewed recipes publish as versioned `recipes-*` bundle releases that a CronJob verifies and syncs without an app release; release seed keeps existing content | `deploy/chart/**`, `backend/app/manage.py`, `backend/app/recipe_sync.py`, `recipes/bundle.py`, `.github/workflows/recipes.yml`, `docs/deployment.md` |
 | [0024-free-form-pr-titles.md](0024-free-form-pr-titles.md) | Free-form PR titles; a `feat:`/`fix:` squash title cuts a release, then release-please opens the release-only PR | `.github/skills/gh-pr-drafter/**`, `docs/releases.md`, `README.md`, `CONTRIBUTING.md` |
 | [0025-verified-app-permissions-and-chart-switch-on.md](0025-verified-app-permissions-and-chart-switch-on.md) | Recipe PR App permissions verified (extra Issues write accepted for now); chart submission switch defaults on | `deploy/chart/**`, `docs/github-app.md`, `docs/submissions.md`, `docs/operations.md` |
+| [0026-local-postgres-upgrades.md](0026-local-postgres-upgrades.md) | Plan local PostgreSQL major upgrades manually | `compose.yaml`, `.github/dependabot.yml` |
 
 ### Superseded
 

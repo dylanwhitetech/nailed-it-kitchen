@@ -1,7 +1,7 @@
 # 0014: Beta dependency and security checks
 
 ## Status
-Accepted
+Accepted. [0026](0026-local-postgres-upgrades.md) supersedes the major update rule for Compose PostgreSQL only.
 
 ## Context
 The public beta has a small audience, but that is not a security boundary. Its
