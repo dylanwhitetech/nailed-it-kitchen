@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?Copy .env.example to .env first}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
@@ -8,7 +8,7 @@ services:
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres-17-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 2s
@@ -59,7 +59,7 @@ services:
 
   # Checks use disposable PostgreSQL storage, never the browsing database.
   test-db:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     profiles: ["checks"]
     environment:
       POSTGRES_USER: nik_test
@@ -101,4 +101,4 @@ services:
     command: ["sh", "-c", "npm run lint && npm run typecheck && npm test && npm run build"]
 
 volumes:
-  postgres-data:
+  postgres-17-data:

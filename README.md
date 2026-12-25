@@ -116,6 +116,13 @@ scaling, print view and AI conversion. Optional Copilot tooling does not block b
 **Do this before every push.** Run commands from the repository root. Docker provides Python
 and Node for the checks below; host installations are optional.
 
+**Upgrading from PostgreSQL 16?** Stop the old stack with `docker compose down` before
+switching. PostgreSQL 17 starts with a fresh `postgres-17-data` volume and seeds the reviewed
+recipes. The old `postgres-data` volume stays intact. Local changes such as view counts do
+not transfer automatically. To keep them, [dump the old database and restore it](https://www.postgresql.org/docs/17/upgrading.html#UPGRADING-VIA-PGDUMP)
+into an empty PostgreSQL 17 database before starting the API. Start only the new database
+with `docker compose up -d --wait db` for the restore. Keep the old volume until verified.
+
 1. Install and start **Docker Desktop**. Check it works: `docker compose version`.
 2. Copy `.env.example` to `.env`: `cp .env.example .env` (PowerShell:
    `Copy-Item .env.example .env`). The supplied values are disposable local credentials and
