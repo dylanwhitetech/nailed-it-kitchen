@@ -1,8 +1,8 @@
-fastapi==0.168.3
+fastapi==0.168.5
 uvicorn==0.58.0
 SQLAlchemy==2.1.10
 alembic==1.20.1
-psycopg[binary]==3.3.10
+psycopg[binary]==3.3.11
 pydantic-settings==2.16.4
 prometheus-client==0.27.0
 jsonschema==4.26.0
